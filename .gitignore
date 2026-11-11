@@ -1,0 +1,22 @@
+# 비밀 정보
+.env
+*.key
+secrets/
+
+# Claude 개인 설정 (공유 X)
+.claude/settings.local.json
+
+# OS / 편집기
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+.venv/
+.ipynb_checkpoints/
+
+# 엑셀 임시 파일
+~$*
