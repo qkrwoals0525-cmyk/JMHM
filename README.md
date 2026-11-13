@@ -2,6 +2,42 @@
 
 두 사람이 각자 Claude를 써도 진행 상황이 이어지도록, GitHub에 **컨텍스트(상태·결정·로그)** 를 같이 올리는 구조입니다.
 
+## 📰 진행 중인 프로젝트: 뉴스 헤드라인 프레이밍 분석
+
+서강대 ENG3510 「인공지능을 위한 데이터분석」 팀 프로젝트. 같은 사건을 언론사마다 어떤 프레임으로 제목을 붙이는지 비교하고, Claude가 붙인 프레임이 사람 판단과 얼마나 일치하는지 검증합니다.
+
+**현재 단계 (2026-11-13):** 1주치 파일럿 완료, 라벨링 기준 v3 확정 → **팀원 라벨링 준비 중**
+
+### 지금까지 한 일
+1. **데이터 수집:** 빅카인즈에서 2026-10-28 ~ 11-04 기사 16,058건을 받음 (주요 언론사 12곳, 정치·경제·사회)
+2. **사건 묶기:** 10곳 이상이 다룬 사건 16개를 골라 헤드라인 515건을 추림
+3. **코드북:** 프레임 7개 정의 (사실 전달, 갈등, 원인·책임, 부정 결과·우려, 긍정 성과, 대응·조치, 기타)
+4. **1차 분류 (v1):** Claude가 515건에 프레임을 붙임. 프레임은 언론사 유형보다 **사건에 따라** 크게 달라졌음
+5. **기준 개정 (v3):** "기본 사실을 빼고 남는 표현"으로 판단하고, 두 프레임이 대등할 때만 서브 프레임을 추가하도록 바꿈
+6. **라벨링 스킬:** v3 절차를 Claude 스킬로 만들고 59건으로 테스트함. v1과 메인 프레임 일치 90%였고, 사건에 따라 결론이 뒤집힐 수 있음을 확인함
+
+### 다음 할 일
+- [ ] 팀원별 독립 라벨링 (v3 코드북 기준)
+- [ ] 일치도 계산 (Krippendorff's α, Cohen's κ): 사람끼리, 사람 vs v1, 사람 vs v3
+- [ ] 인간적 흥미 프레임 추가 여부 결정
+- [ ] 기간을 늘려 사건 30–40개, 약 2,000건으로 확대
+- [ ] 빅카인즈 이용약관의 결과 공개 범위 확인
+- [ ] TF-IDF + 로지스틱 회귀 기준 모델
+
+### 파일 위치
+| 무엇 | 어디 |
+|---|---|
+| 자세한 설명·결과 | [outputs/headline-framing/README.md](outputs/headline-framing/README.md) |
+| 코드북 (판단 규칙 v3) | [outputs/headline-framing/docs/codebook.md](outputs/headline-framing/docs/codebook.md) |
+| v1 vs v3 비교 페이지 | `outputs/headline-framing/pages/frame_compare.html` (내려받아 브라우저로 열기) |
+| 라벨링 스킬 | [outputs/headline-framing/skills/headline-frame-labeling/SKILL.md](outputs/headline-framing/skills/headline-frame-labeling/SKILL.md) |
+| 파일럿·스킬 테스트 데이터 | `data/headline-framing/pilot/`, `data/headline-framing/skill-test/` |
+| 빅카인즈 원본 엑셀 | `data/headline-framing/raw/` (팀 내부용, 공개 저장소에 올리지 않기) |
+
+---
+
+## 저장소 사용법 (팀 컨텍스트)
+
 ```
 CLAUDE.md                 ← Claude가 매번 자동으로 읽는 작업 규칙
 context/
