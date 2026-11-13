@@ -13,10 +13,10 @@
 
 ---
 
-## 👤 팀원 A (이름)
-- **진행 중:**
-- **최근 완료:**
-- **막힌 점 / 상대에게 부탁:**
+## 👤 재민
+- **진행 중:** Claude v3 라벨 515건의 확인 질문 Q1~Q8 답 받아 최종본 만들기 (D-001)
+- **최근 완료:** Claude v3 라벨 515건 (`outputs/headline-framing/labels/labels_claude_v3.csv`), 검증용 30건 엑셀, 라벨 비교 스크립트 (2026-11-13). v1 vs v3 메인 일치 86%, κ 0.80
+- **막힌 점 / 상대에게 부탁:** 훈민 님 라벨링 파일이 GitHub에 아직 없음 → `outputs/headline-framing/labels/README.md` 방식으로 올려 주세요. 검증 30건(`labeling/검증_훈민.xlsx`)은 Claude 라벨 보기 전에 채워 주세요.
 
 ## 👤 훈민
 - **진행 중:** 뉴스 헤드라인 프레이밍 프로젝트 (`outputs/headline-framing/README.md`)
