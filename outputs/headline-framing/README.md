@@ -22,7 +22,7 @@
 | 4. 1차 분류 (v1) | Claude가 515건에 프레임을 하나씩 붙임. 겹치면 고정 우선순위로 선택 |
 | 5. 기준 개정 (v2 → v3) | 우선순위 대신 "기본 사실을 빼고 남는 표현"으로 판단, 대등할 때만 서브 프레임 추가, 대책 발표 사건 규칙 추가 |
 | 6. 스킬 | 라벨링 절차를 Claude 스킬로 만듦 ([skills/headline-frame-labeling](skills/headline-frame-labeling/SKILL.md)) |
-| 7. 스킬 테스트 | 3개 사건 59건으로 v1과 v3 비교 ([pages/frame_compare.html](pages/frame_compare.html)) |
+| 7. 스킬 테스트 | 3개 사건 59건으로 v1과 v3 비교 |
 
 ### 언론사 12곳
 
@@ -75,12 +75,10 @@ data/headline-framing/           (저장소 루트 기준)
   raw/NewsResult_20261028-20261104.xlsx  빅카인즈 원본 (12개 언론사, 18.6MB)
   pilot/headlines.csv            파일럿 헤드라인 515건 (스킬 입력 형식)
   pilot/headlines_week_v1.csv    515건 + v1 프레임 라벨
-  skill-test/                    스킬 테스트 입력·출력 (59건, 기본 사실, v1과 다른 제목)
 
 outputs/headline-framing/        (이 폴더)
 docs/codebook.md                 코드북과 판단 규칙 (v3)
-pages/frame_compare.html         v1 vs v3 비교 페이지 (브라우저로 열기)
-pages/pilot_dashboard.html        파일럿 515건 대시보드 (브라우저로 열기, 진행 상황·v3 테스트 포함)
+pages/pilot_dashboard.html        파일럿 515건 대시보드 (브라우저로 열기, 진행 상황 포함)
 pages/pilot_dashboard_source.html 예전 claude.ai 대시보드용 소스 (단독으로는 안 열림)
 scripts/cluster.py               제목·키워드 유사도로 사건 묶기
 scripts/pick12.py                사건 선정과 키워드 추출

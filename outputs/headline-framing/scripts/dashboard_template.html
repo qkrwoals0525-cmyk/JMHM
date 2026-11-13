@@ -91,12 +91,6 @@
   .chip.f0, .chip.f6 { color: var(--fg); }
   .empty { color: var(--muted); font-size: .85rem; }
 
-  /* v3 table */
-  table { width: 100%; border-collapse: collapse; font-size: .88rem; }
-  th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { color: var(--muted); font-weight: 600; font-size: .8rem; }
-  td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .tbox { overflow-x: auto; }
   a { color: var(--accent); }
 
   details { margin-top: 2.25rem; }
@@ -171,18 +165,6 @@
     <div class="groups" id="d-groups"></div>
   </section>
 
-  <section aria-labelledby="h-v3">
-    <h2 id="h-v3">기준을 바꾸면 결과가 달라질까 (v1 → v3, 59건)</h2>
-    <p class="note">v1은 프레임이 겹치면 고정 우선순위로 골랐어요. v3는 기본 사실을 빼고 남는 표현 중 가장 강조된 것을 메인으로 붙이고, 대등할 때만 서브를 하나 더 붙여요. 3개 사건으로 라벨링 스킬을 시험했어요.</p>
-    <div class="card tbox" style="margin-top:.75rem">
-      <table>
-        <thead><tr><th>사건</th><th>메인이 바뀐 제목</th><th>v1 분포</th><th>v3 분포 (메인)</th></tr></thead>
-        <tbody id="v3-rows"></tbody>
-      </table>
-    </div>
-    <p class="note" id="v3-sum" style="margin-top:.5rem"></p>
-    <p class="note">두 라벨 모두 Claude가 붙였으므로 정확도가 아니라 기준 변경의 영향을 본 결과예요. 제목별 비교는 <a href="frame_compare.html">frame_compare.html</a>에 있어요.</p>
-  </section>
 
   <section aria-labelledby="h-next">
     <h2 id="h-next">다음 할 일</h2>
@@ -326,23 +308,6 @@ function openEvent(ev) {
 }
 $('back').addEventListener('click', () => { $('detail').hidden = true; $('events-sec').hidden = false; $('events-sec').scrollIntoView({ block: 'start' }); });
 
-// v1 -> v3
-const v1 = Object.fromEntries(H.map((r) => [r.id, r.frame]));
-const V = D.v3;
-const byEv = {};
-V.forEach((r) => (byEv[r.event] ||= []).push(r));
-let tot = 0, same = 0, subs = 0;
-Object.entries(byEv).forEach(([name, rows]) => {
-  const ch = rows.filter((r) => v1[r.id] !== r.main).length;
-  tot += rows.length; same += rows.length - ch; subs += rows.filter((r) => r.sub).length;
-  const tr = el('tr');
-  tr.append(el('td', null, name), el('td', 'num', `${ch} / ${rows.length}`));
-  const a = el('td'); const ba = el('div', 'bar'); bar(ba, count(rows.map((r) => ({ frame: v1[r.id] }))), `${name} v1`); a.append(ba);
-  const b = el('td'); const bb = el('div', 'bar'); bar(bb, count(rows, 'main'), `${name} v3`); b.append(bb);
-  a.style.minWidth = b.style.minWidth = '10rem';
-  tr.append(a, b); $('v3-rows').append(tr);
-});
-$('v3-sum').textContent = `메인 프레임 일치 ${same}/${tot} (${Math.round(same / tot * 100)}%), 서브 프레임이 붙은 제목 ${subs}건.`;
 </script>
 </body>
 </html>

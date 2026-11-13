@@ -4,7 +4,7 @@
     python outputs/headline-framing/scripts/build_dashboard.py
 
 표준 라이브러리만 쓴다 (pandas 설치 불필요).
-입력: data/headline-framing/pilot/headlines_week_v1.csv, data/headline-framing/skill-test/labeled.csv
+입력: data/headline-framing/pilot/headlines_week_v1.csv
 """
 import csv
 import json
@@ -25,12 +25,8 @@ headlines = [
     {k: r[k] for k in ("eid", "event", "keywords", "date", "outlet", "outlet_type", "headline", "frame")} | {"id": int(r["id"])}
     for r in read(DATA / "pilot" / "headlines_week_v1.csv")
 ]
-v3 = [
-    {"id": int(r["id"]), "event": r["사건"], "main": r["메인 프레임"], "sub": r["서브 프레임"]}
-    for r in read(DATA / "skill-test" / "labeled.csv")
-]
 
-payload = json.dumps({"headlines": headlines, "v3": v3}, ensure_ascii=False).replace("</", "<\\/")
+payload = json.dumps({"headlines": headlines}, ensure_ascii=False).replace("</", "<\\/")
 html = (HERE / "dashboard_template.html").read_text(encoding="utf-8").replace("/*DATA*/", payload)
 OUT.write_text(html, encoding="utf-8")
-print(f"{OUT} 생성: 헤드라인 {len(headlines)}건, v3 테스트 {len(v3)}건")
+print(f"{OUT} 생성: 헤드라인 {len(headlines)}건")

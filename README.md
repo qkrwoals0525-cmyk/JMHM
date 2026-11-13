@@ -30,9 +30,8 @@
 | 자세한 설명·결과 | [outputs/headline-framing/README.md](outputs/headline-framing/README.md) |
 | 코드북 (판단 규칙 v3) | [outputs/headline-framing/docs/codebook.md](outputs/headline-framing/docs/codebook.md) |
 | **파일럿 대시보드 (먼저 보기)** | `outputs/headline-framing/pages/pilot_dashboard.html` (내려받아 브라우저로 열기) |
-| v1 vs v3 비교 페이지 | `outputs/headline-framing/pages/frame_compare.html` (내려받아 브라우저로 열기) |
 | 라벨링 스킬 | [outputs/headline-framing/skills/headline-frame-labeling/SKILL.md](outputs/headline-framing/skills/headline-frame-labeling/SKILL.md) |
-| 파일럿·스킬 테스트 데이터 | `data/headline-framing/pilot/`, `data/headline-framing/skill-test/` |
+| 파일럿 데이터 | `data/headline-framing/pilot/` |
 | 빅카인즈 원본 엑셀 | `data/headline-framing/raw/` (팀 내부용, 공개 저장소에 올리지 않기) |
 
 ---
