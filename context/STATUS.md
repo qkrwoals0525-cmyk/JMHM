@@ -14,9 +14,9 @@
 ---
 
 ## 👤 재민
-- **진행 중:** Claude v3 라벨 515건의 확인 질문 Q1~Q8 답 받아 최종본 만들기 (D-001)
-- **최근 완료:** Claude v3 라벨 515건 (`outputs/headline-framing/labels/labels_claude_v3.csv`), 검증용 30건 엑셀, 라벨 비교 스크립트, 대시보드 v1/v3 전환 (2026-11-13). v1 vs v3 메인 일치 86%, κ 0.80 / 팀 컨텍스트 구조 세팅, sync-end 흐름 테스트 (2026-11-11)
-- **막힌 점 / 상대에게 부탁:** 훈민 님 라벨링 파일이 GitHub에 아직 없음 → `outputs/headline-framing/labels/README.md` 방식으로 올려 주세요. 검증 30건(`labeling/검증_훈민.xlsx`)은 Claude 라벨 보기 전에 채워 주세요.
+- **진행 중:** 코드북 제안 P-01~P-09(`outputs/headline-framing/docs/proposals/재민_2026-11-13.md`) 합의 → 코드북 v4와 v3 최종본 만들기 (D-001, D-003 초안)
+- **최근 완료:** 규칙 맞추기 체계(proposals 폴더, disagreements.csv, D-003 초안) (2026-11-13) / Claude v3 라벨 515건 (`outputs/headline-framing/labels/labels_claude_v3.csv`), 검증용 30건 엑셀, 라벨 비교 스크립트, 대시보드 v1/v3 전환 (2026-11-13). v1 vs v3 메인 일치 86%, κ 0.80 / 팀 컨텍스트 구조 세팅, sync-end 흐름 테스트 (2026-11-11)
+- **막힌 점 / 상대에게 부탁:** 제안서 P-01~P-09에 의견 적어 주세요. Q1~Q8 답변을 이걸로 대신해요. D-003에 동의하는지도 알려 주세요. / 훈민 님 라벨링 파일이 GitHub에 아직 없음 → `outputs/headline-framing/labels/README.md` 방식으로 올려 주세요. 검증 30건(`labeling/검증_훈민.xlsx`)은 Claude 라벨 보기 전에 채워 주세요.
 
 ## 👤 훈민
 - **진행 중:** 뉴스 헤드라인 프레이밍 프로젝트 (`outputs/headline-framing/README.md`)
@@ -29,7 +29,9 @@
 | 할 일 | 담당 | 상태 |
 |---|---|---|
 | 프로젝트 한 줄 요약·단계 정의 | 공통 | 대기 |
-| v3 확인 질문 Q1~Q8 답변 | 재민·훈민 | 대기 |
+| 코드북 제안 P-01~P-09 의견·합의 (Q1~Q8 대신) | 훈민 → 재민 | 대기 |
+| D-003 (규칙은 코드북 한 곳에만) 확인 | 훈민 | 대기 |
+| 합의 반영해 코드북 v4 + 스킬 + v3 최종본 | 재민 | 대기 |
 | 검증 30건 라벨링 (`labeling/검증_<이름>.xlsx`) | 재민·훈민 | 대기 |
 
 ## 외부 파일 링크 (대용량 데이터 등)

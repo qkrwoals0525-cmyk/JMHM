@@ -62,6 +62,31 @@ def kappa(a, b):
     return None if pe == 1 else (po - pe) / (1 - pe)
 
 
+TRIAGE = ["규칙 보완", "예시 추가", "오류", "보류"]
+
+
+def write_disagreements(hl, src, names):
+    """메인이 갈린 제목만 뽑아 disagreements.csv로. 사람이 채운 처리·제안·메모 열은 다시 돌려도 유지한다."""
+    path = LABELS / "disagreements.csv"
+    kept = {}
+    if path.exists():
+        for r in read_csv(path):
+            kept[r["id"]] = (r.get("처리", ""), r.get("제안", ""), r.get("메모", ""))
+    head = ["id", "사건", "제목"] + [f"{n} 메인" for n in names] + ["처리", "제안", "메모"]
+    with open(path, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(head)
+        for r in hl:
+            mains = [src[n].get(r["id"], ("", ""))[0] for n in names]
+            got = [m for m in mains if m]
+            if len(got) < 2 or len(set(got)) == 1:
+                continue
+            w.writerow([r["id"], r["사건"], r["제목"]] + mains + list(kept.get(r["id"], ("", "", ""))))
+    bad = [(i, t[0]) for i, t in kept.items() if t[0] and t[0] not in TRIAGE]
+    if bad:
+        print("처리 열 값이 정해진 4개(" + ", ".join(TRIAGE) + ")가 아닌 행:", bad)
+
+
 def main():
     hl = read_csv(HL)
     src = load_sources()
@@ -84,6 +109,8 @@ def main():
                     mains.append(m)
             row += [len(mains), ("O" if len(set(mains)) == 1 else "X") if len(mains) >= 2 else ""]
             w.writerow(row)
+
+    write_disagreements(hl, src, names)
 
     lines = ["# 라벨 비교 요약", "",
              "`python outputs/headline-framing/scripts/compare_labels.py`로 다시 만듭니다. 메인 프레임 기준입니다.", "",
