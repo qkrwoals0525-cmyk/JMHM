@@ -80,10 +80,13 @@ data/headline-framing/           (저장소 루트 기준)
 outputs/headline-framing/        (이 폴더)
 docs/codebook.md                 코드북과 판단 규칙 (v3)
 pages/frame_compare.html         v1 vs v3 비교 페이지 (브라우저로 열기)
-pages/pilot_dashboard_source.html 파일럿 대시보드 페이지 소스 (Claude 대시보드용)
+pages/pilot_dashboard.html        파일럿 515건 대시보드 (브라우저로 열기, 진행 상황·v3 테스트 포함)
+pages/pilot_dashboard_source.html 예전 claude.ai 대시보드용 소스 (단독으로는 안 열림)
 scripts/cluster.py               제목·키워드 유사도로 사건 묶기
 scripts/pick12.py                사건 선정과 키워드 추출
 scripts/label12.py               v1 라벨 적용과 집계
+scripts/build_dashboard.py       CSV로 pilot_dashboard.html 다시 만들기 (python만 있으면 됨)
+scripts/dashboard_template.html  대시보드 화면 틀
 skills/headline-frame-labeling/  프레임 라벨링 Claude 스킬 (v3)
 ```
 

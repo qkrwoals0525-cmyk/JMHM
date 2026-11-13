@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>헤드라인 프레이밍 파일럿</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --panel: #ffffff; --fg: #1d1f22; --muted: #686b70; --line: #e2e2dd; --accent: #2f6fc9;
+    --f0: #9a9ca1; --f1: #d9701f; --f2: #2f6fc9; --f3: #c93a37; --f4: #2a9d8f; --f5: #7e4fc0; --f6: #c4c5c8;
+    --body: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg: #17181a; --panel: #202225; --fg: #ececea; --muted: #a2a4a8; --line: #34363a; --accent: #5089df;
+    --f0: #8d9095; --f1: #d0712a; --f2: #5089df; --f3: #d9534f; --f4: #279b8e; --f5: #9a74d6; --f6: #5d5f63; color-scheme: dark } }
+  :root[data-theme="dark"] {
+    --bg: #17181a; --panel: #202225; --fg: #ececea; --muted: #a2a4a8; --line: #34363a; --accent: #5089df;
+    --f0: #8d9095; --f1: #d0712a; --f2: #5089df; --f3: #d9534f; --f4: #279b8e; --f5: #9a74d6; --f6: #5d5f63; color-scheme: dark }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.55; }
+  .wrap { max-width: 68rem; margin-inline: auto; padding: 2rem 1rem 3rem; }
+  @media (min-width: 720px) { .wrap { padding-inline: 2rem; } }
+  h1 { font-size: 1.75rem; margin: 0 0 .25rem; letter-spacing: -.01em; }
+  h2 { font-size: 1.15rem; margin: 0 0 .25rem; }
+  h3 { font-size: .95rem; margin: 0 0 .5rem; color: var(--muted); font-weight: 600; }
+  p { margin: 0; }
+  .muted { color: var(--muted); }
+  .note { color: var(--muted); font-size: .85rem; margin-top: .25rem; }
+  section { margin-top: 2.25rem; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.1rem; }
+  .status { display: inline-block; margin-top: .75rem; padding: .3rem .7rem; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); font-size: .85rem; }
+  .status b { color: var(--accent); }
+
+  /* progress */
+  .steps { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .5rem; }
+  .steps li { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: .55rem .7rem; font-size: .85rem; }
+  .steps li b { display: block; font-size: .9rem; }
+  .steps li.done b::before { content: "✓ "; color: var(--accent); }
+  .steps li.next { border-style: dashed; }
+  .steps li.next b::before { content: "→ "; color: var(--muted); }
+
+  /* KPI */
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem; margin-top: 1.25rem; }
+  .kpi .v { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .kpi .l { color: var(--muted); font-size: .85rem; }
+
+  /* legend */
+  .legend { list-style: none; padding: 0; margin: .75rem 0 0; display: flex; flex-wrap: wrap; gap: .25rem .5rem; }
+  .lg { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: .4rem; padding: .15rem .6rem; border-radius: 999px; border: 1px solid transparent; font-size: .85rem; color: var(--muted); }
+  .lg:hover { border-color: var(--line); color: var(--fg); }
+  .lg[aria-pressed="true"] { border-color: var(--muted); color: var(--fg); font-weight: 600; }
+  .lg:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+  .sw { width: .7rem; height: .7rem; border-radius: 3px; flex: none; }
+
+  /* stacked bars */
+  .bar { display: flex; gap: 2px; height: 14px; width: 100%; }
+  .bar.tall { height: 22px; }
+  .seg { min-width: 3px; transition: opacity .2s; }
+  .seg:first-child { border-radius: 4px 0 0 4px; }
+  .seg:last-child { border-radius: 0 4px 4px 0; }
+  .seg:only-child { border-radius: 4px; }
+  body.focus .seg:not(.on), body.focus .chip:not(.on) { opacity: .15; }
+  .rows { display: grid; gap: .65rem; }
+  .row { display: grid; grid-template-columns: 6.5rem 1fr 3.2rem; align-items: center; gap: .75rem; font-size: .9rem; }
+  .row .n { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; font-size: .85rem; }
+  .dl { display: flex; gap: .9rem; flex-wrap: wrap; margin-top: .5rem; font-size: .82rem; color: var(--muted); }
+  .dl b { color: var(--fg); font-variant-numeric: tabular-nums; }
+
+  /* events */
+  .events { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: .75rem; margin-top: .75rem; }
+  .ev { all: unset; cursor: pointer; display: block; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: .85rem 1rem; }
+  .ev:hover { border-color: var(--muted); }
+  .ev:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+  .ev .t { font-weight: 600; display: flex; justify-content: space-between; gap: .5rem; }
+  .ev .t span { color: var(--muted); font-weight: 400; font-size: .82rem; white-space: nowrap; }
+  .ev .k { color: var(--muted); font-size: .8rem; margin: .2rem 0 .55rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ev .top { font-size: .8rem; color: var(--muted); margin-top: .45rem; }
+
+  /* detail */
+  .back { all: unset; cursor: pointer; color: var(--accent); font-size: .9rem; }
+  .back:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+  .groups { display: grid; gap: 1.25rem; margin-top: 1.25rem; }
+  .outlets { display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: .6rem; }
+  .ol { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: .65rem .8rem; }
+  .ol .name { font-weight: 600; font-size: .88rem; margin-bottom: .3rem; }
+  .ol ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
+  .ol li { font-size: .88rem; }
+  .ol .d { color: var(--muted); font-size: .75rem; margin-left: .3rem; }
+  .chip { display: inline-block; font-size: .72rem; line-height: 1.45; padding: 0 .45rem; border-radius: 999px; color: #fff; white-space: nowrap; margin-right: .35rem; vertical-align: 1px; transition: opacity .2s; }
+  .chip.f0, .chip.f6 { color: var(--fg); }
+  .empty { color: var(--muted); font-size: .85rem; }
+
+  /* v3 table */
+  table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: .8rem; }
+  td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tbox { overflow-x: auto; }
+  a { color: var(--accent); }
+
+  details { margin-top: 2.25rem; }
+  summary { cursor: pointer; font-weight: 700; font-size: 1.05rem; }
+  dl.code { display: grid; grid-template-columns: max-content 1fr; gap: .5rem 1rem; margin: 1rem 0; }
+  dl.code dt { display: flex; align-items: center; gap: .4rem; font-weight: 600; font-size: .9rem; }
+  dl.code dd { margin: 0; font-size: .9rem; }
+  @media (max-width: 560px) { dl.code { grid-template-columns: 1fr; } dl.code dd { margin-bottom: .5rem; } .row { grid-template-columns: 5rem 1fr 2.6rem; } }
+  ul.todo { margin: .5rem 0 0; padding-left: 1.2rem; }
+  ul.todo li { margin: .25rem 0; }
+
+  #tip { position: fixed; pointer-events: none; z-index: 10; background: var(--fg); color: var(--bg); font-size: .8rem; padding: .35rem .55rem; border-radius: 6px; max-width: 18rem; opacity: 0; transition: opacity .1s; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>헤드라인 프레이밍 파일럿</h1>
+    <p class="muted" id="meta"></p>
+    <p style="margin-top:.5rem">같은 사건을 언론사마다 어떤 프레임으로 제목을 붙였는지 비교한 1주치 파일럿이에요. 사건 카드를 누르면 언론사별 제목을 나란히 볼 수 있어요.</p>
+    <p class="status">현재 단계 · <b>파일럿 완료, 라벨링 기준 v3 확정 → 팀원 라벨링 준비 중</b> <span class="muted">(2026-11-13)</span></p>
+  </header>
+
+  <section aria-labelledby="h-prog">
+    <h2 id="h-prog">지금까지 한 일</h2>
+    <ol class="steps">
+      <li class="done"><b>데이터 수집</b><span class="muted">빅카인즈 16,058건</span></li>
+      <li class="done"><b>사건 묶기</b><span class="muted">16개 사건 · 515건</span></li>
+      <li class="done"><b>코드북</b><span class="muted">프레임 7개 정의</span></li>
+      <li class="done"><b>1차 분류 (v1)</b><span class="muted">Claude가 515건 라벨</span></li>
+      <li class="done"><b>기준 개정 (v3)</b><span class="muted">기본 사실 빼고 판단</span></li>
+      <li class="done"><b>라벨링 스킬</b><span class="muted">59건 테스트</span></li>
+      <li class="next"><b>팀원 라벨링</b><span class="muted">v3 기준, 일치도 계산</span></li>
+    </ol>
+    <div class="kpis">
+      <div class="card kpi"><div class="v" id="k-col">16,058</div><div class="l">수집한 기사</div></div>
+      <div class="card kpi"><div class="v" id="k-out">—</div><div class="l">주요 언론사</div></div>
+      <div class="card kpi"><div class="v" id="k-ev">—</div><div class="l">분석한 사건</div></div>
+      <div class="card kpi"><div class="v" id="k-hl">—</div><div class="l">헤드라인</div></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-dist">
+    <h2 id="h-dist">프레임 분포 (v1 기준)</h2>
+    <ul class="legend" id="legend"></ul>
+    <p class="note">프레임 이름을 누르면 그 프레임만 진하게 보여요. 한 번 더 누르면 돌아와요. 막대 조각에 마우스를 올리면 건수가 나와요.</p>
+    <div class="card" style="margin-top:.75rem">
+      <h3>전체 515건</h3>
+      <div class="bar tall" id="all-bar"></div>
+      <div class="dl" id="all-dl"></div>
+    </div>
+    <div class="card" style="margin-top:.75rem">
+      <h3>언론사 유형별</h3>
+      <div class="rows" id="type-rows"></div>
+      <p class="note" style="margin-top:.75rem">유형 사이의 차이보다 아래 사건 사이의 차이가 훨씬 커요. 프레임은 언론사 유형보다 <b>사건에 따라</b> 달라졌어요.</p>
+    </div>
+  </section>
+
+  <section id="events-sec" aria-labelledby="h-ev">
+    <h2 id="h-ev">사건별 프레임</h2>
+    <p class="note">다룬 언론사가 많은 순서예요. 막대는 그 사건 제목들의 프레임 비율이에요.</p>
+    <div class="events" id="events"></div>
+  </section>
+
+  <section id="detail" hidden aria-live="polite">
+    <button type="button" class="back" id="back">← 사건 목록으로</button>
+    <h2 id="d-title" style="margin-top:.75rem"></h2>
+    <p class="note" id="d-meta"></p>
+    <div class="bar tall" id="d-bar" style="margin-top:.75rem"></div>
+    <div class="dl" id="d-dl"></div>
+    <div class="groups" id="d-groups"></div>
+  </section>
+
+  <section aria-labelledby="h-v3">
+    <h2 id="h-v3">기준을 바꾸면 결과가 달라질까 (v1 → v3, 59건)</h2>
+    <p class="note">v1은 프레임이 겹치면 고정 우선순위로 골랐어요. v3는 기본 사실을 빼고 남는 표현 중 가장 강조된 것을 메인으로 붙이고, 대등할 때만 서브를 하나 더 붙여요. 3개 사건으로 라벨링 스킬을 시험했어요.</p>
+    <div class="card tbox" style="margin-top:.75rem">
+      <table>
+        <thead><tr><th>사건</th><th>메인이 바뀐 제목</th><th>v1 분포</th><th>v3 분포 (메인)</th></tr></thead>
+        <tbody id="v3-rows"></tbody>
+      </table>
+    </div>
+    <p class="note" id="v3-sum" style="margin-top:.5rem"></p>
+    <p class="note">두 라벨 모두 Claude가 붙였으므로 정확도가 아니라 기준 변경의 영향을 본 결과예요. 제목별 비교는 <a href="frame_compare.html">frame_compare.html</a>에 있어요.</p>
+  </section>
+
+  <section aria-labelledby="h-next">
+    <h2 id="h-next">다음 할 일</h2>
+    <ul class="todo">
+      <li>팀원별 독립 라벨링 (v3 코드북 기준)</li>
+      <li>일치도 계산 (Krippendorff's α, Cohen's κ): 사람끼리, 사람 vs v1, 사람 vs v3</li>
+      <li>인간적 흥미 프레임 추가 여부 결정 ("손 떨려 진료 못 해" 같은 호소)</li>
+      <li>기간을 늘려 사건 30–40개, 약 2,000건으로 확대</li>
+      <li>빅카인즈 이용약관의 결과 공개 범위 확인</li>
+      <li>TF-IDF + 로지스틱 회귀 기준 모델</li>
+    </ul>
+  </section>
+
+  <details>
+    <summary>프레임은 이렇게 나눴어요 (코드북 요약)</summary>
+    <dl class="code">
+      <dt><span class="sw" style="background:var(--f0)"></span>사실 전달</dt><dd>기본 사실 말고 남는 표현이 없음. 결정, 일정, 절차를 평가 없이 전함</dd>
+      <dt><span class="sw" style="background:var(--f1)"></span>갈등</dt><dd>행위자 사이의 대립과 반발. 강행, 반발, 퇴장, 대치, 상대 비판 인용</dd>
+      <dt><span class="sw" style="background:var(--f2)"></span>원인·책임</dt><dd>왜 그렇게 됐는지, 누구 책임인지 밝힘. ~에, ~로, 영향, "증거 없어"</dd>
+      <dt><span class="sw" style="background:var(--f3)"></span>부정 결과·우려</dt><dd>손실, 위험, 대가, 고통. 급락, 뜀박질, 거액 반환, 또 유예</dd>
+      <dt><span class="sw" style="background:var(--f4)"></span>긍정 성과</dt><dd>기록, 회복, 혜택. 역대 최대 실적, 첫 돌파, 떼일 걱정 끝</dd>
+      <dt><span class="sw" style="background:var(--f5)"></span>대응·조치</dt><dd>문제를 막거나 수습하려는 대책. 체불 막는다, 형사고발, 응시정지</dd>
+      <dt><span class="sw" style="background:var(--f6)"></span>기타</dt><dd>판단 불가. 사설의 당부 등</dd>
+    </dl>
+    <p class="note">갈등·원인·결과는 Semetko &amp; Valkenburg (2000), 원인·대응은 Entman (1993)에서 가져왔고, 사실 전달·기타는 이 프로젝트에서 둔 범주예요. 판단 절차와 예시는 <code>docs/codebook.md</code>에 있어요.</p>
+  </details>
+</div>
+<div id="tip" role="tooltip"></div>
+
+<script id="data" type="application/json">/*DATA*/</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent);
+const FR = ['사실 전달', '갈등', '원인·책임', '부정 결과·우려', '긍정 성과', '대응·조치', '기타'];
+const TYPES = ['종합일간지', '경제지', '방송'];
+const fi = (f) => Math.max(0, FR.indexOf(f));
+const H = D.headlines;
+let focus = null;
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const count = (rows, key = 'frame') => { const c = FR.map(() => 0); rows.forEach((r) => c[fi(r[key])]++); return c; };
+
+// tooltip
+const tip = $('tip');
+function bindTip(node, text) {
+  node.addEventListener('mousemove', (e) => { tip.textContent = text; tip.style.opacity = 1; tip.style.left = Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = (e.clientY + 14) + 'px'; });
+  node.addEventListener('mouseleave', () => { tip.style.opacity = 0; });
+}
+
+function bar(target, c, label) {
+  target.replaceChildren();
+  const n = c.reduce((a, b) => a + b, 0);
+  target.setAttribute('role', 'img');
+  target.setAttribute('aria-label', `${label}: ` + FR.map((f, i) => c[i] ? `${f} ${c[i]}건` : '').filter(Boolean).join(', '));
+  c.forEach((v, i) => {
+    if (!v) return;
+    const s = el('div', 'seg' + (focus === i ? ' on' : ''));
+    s.dataset.f = i; s.style.flex = v; s.style.background = `var(--f${i})`;
+    bindTip(s, `${label} · ${FR[i]} ${v}건 (${Math.round(v / n * 100)}%)`);
+    target.append(s);
+  });
+}
+function dl(target, c) {
+  target.replaceChildren();
+  const n = c.reduce((a, b) => a + b, 0);
+  c.forEach((v, i) => { if (!v) return; const s = el('span'); s.innerHTML = `${FR[i]} <b>${v}</b> (${Math.round(v / n * 100)}%)`; target.append(s); });
+}
+function chip(f) { const i = fi(f); const c = el('span', `chip f${i}` + (focus === i ? ' on' : ''), f); c.dataset.f = i; c.style.background = `var(--f${i})`; return c; }
+
+// header + KPI
+const outlets = [...new Set(H.map((r) => r.outlet))];
+const evIds = [...new Set(H.map((r) => r.eid))];
+const dates = H.map((r) => r.date).sort();
+$('meta').textContent = `빅카인즈 ${dates[0]} – ${dates[dates.length - 1]} · 주요 언론사 ${outlets.length}곳 · 사건 ${evIds.length}개 · 헤드라인 ${H.length}건 · 프레임 분류: Claude (v1)`;
+$('k-out').textContent = outlets.length; $('k-ev').textContent = evIds.length; $('k-hl').textContent = H.length;
+
+// legend
+FR.forEach((f, i) => {
+  const li = el('li'); const b = el('button', 'lg'); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+  const sw = el('span', 'sw'); sw.style.background = `var(--f${i})`; b.append(sw, document.createTextNode(f));
+  b.addEventListener('click', () => { focus = focus === i ? null : i; applyFocus(); });
+  li.append(b); $('legend').append(li);
+});
+function applyFocus() {
+  document.body.classList.toggle('focus', focus !== null);
+  document.querySelectorAll('.lg').forEach((b, i) => b.setAttribute('aria-pressed', String(focus === i)));
+  document.querySelectorAll('[data-f]').forEach((n) => n.classList.toggle('on', Number(n.dataset.f) === focus));
+}
+
+// overall + by type
+const all = count(H); bar($('all-bar'), all, '전체'); dl($('all-dl'), all);
+TYPES.forEach((t) => {
+  const rows = H.filter((r) => r.outlet_type === t);
+  const row = el('div', 'row'); row.append(el('div', null, t));
+  const b = el('div', 'bar'); bar(b, count(rows), t); row.append(b, el('div', 'n', `${rows.length}건`));
+  $('type-rows').append(row);
+});
+
+// events
+const events = evIds.map((id) => {
+  const rows = H.filter((r) => r.eid === id);
+  return { id, name: rows[0].event, kw: rows[0].keywords, rows, outlets: new Set(rows.map((r) => r.outlet)).size };
+}).sort((a, b) => b.outlets - a.outlets || b.rows.length - a.rows.length);
+events.forEach((ev) => {
+  const c = count(ev.rows); const top = c.indexOf(Math.max(...c));
+  const b = el('button', 'ev'); b.type = 'button';
+  const t = el('div', 't'); t.append(el('div', null, ev.name), el('span', null, `${ev.outlets}곳 · ${ev.rows.length}건`));
+  const bb = el('div', 'bar'); bar(bb, c, ev.name);
+  b.append(t, el('div', 'k', ev.kw), bb, el('div', 'top', `가장 많은 프레임: ${FR[top]} ${c[top]}건`));
+  b.addEventListener('click', () => openEvent(ev));
+  $('events').append(b);
+});
+
+function openEvent(ev) {
+  $('events-sec').hidden = true; $('detail').hidden = false;
+  $('d-title').textContent = ev.name;
+  const ds = ev.rows.map((r) => r.date).sort();
+  $('d-meta').textContent = `${ds[0]} – ${ds[ds.length - 1]} · 언론사 ${ev.outlets}곳 · 제목 ${ev.rows.length}건 · 키워드: ${ev.kw}`;
+  const c = count(ev.rows); bar($('d-bar'), c, ev.name); dl($('d-dl'), c);
+  const g = $('d-groups'); g.replaceChildren();
+  TYPES.forEach((t) => {
+    const box = el('div'); box.append(el('h3', null, t));
+    const wrap = el('div', 'outlets');
+    const byO = {};
+    ev.rows.filter((r) => r.outlet_type === t).forEach((r) => (byO[r.outlet] ||= []).push(r));
+    const names = Object.keys(byO);
+    if (!names.length) wrap.append(el('p', 'empty', '이 유형 언론사는 이 사건을 다루지 않았어요.'));
+    names.forEach((o) => {
+      const card = el('div', 'ol'); card.append(el('div', 'name', `${o} · ${byO[o].length}건`));
+      const ul = el('ul');
+      byO[o].sort((a, b) => a.date.localeCompare(b.date)).forEach((r) => {
+        const li = el('li'); li.append(chip(r.frame), document.createTextNode(r.headline), el('span', 'd', r.date.slice(5)));
+        ul.append(li);
+      });
+      card.append(ul); wrap.append(card);
+    });
+    box.append(wrap); g.append(box);
+  });
+  applyFocus();
+  $('detail').scrollIntoView({ block: 'start' });
+  $('back').focus({ preventScroll: true });
+}
+$('back').addEventListener('click', () => { $('detail').hidden = true; $('events-sec').hidden = false; $('events-sec').scrollIntoView({ block: 'start' }); });
+
+// v1 -> v3
+const v1 = Object.fromEntries(H.map((r) => [r.id, r.frame]));
+const V = D.v3;
+const byEv = {};
+V.forEach((r) => (byEv[r.event] ||= []).push(r));
+let tot = 0, same = 0, subs = 0;
+Object.entries(byEv).forEach(([name, rows]) => {
+  const ch = rows.filter((r) => v1[r.id] !== r.main).length;
+  tot += rows.length; same += rows.length - ch; subs += rows.filter((r) => r.sub).length;
+  const tr = el('tr');
+  tr.append(el('td', null, name), el('td', 'num', `${ch} / ${rows.length}`));
+  const a = el('td'); const ba = el('div', 'bar'); bar(ba, count(rows.map((r) => ({ frame: v1[r.id] }))), `${name} v1`); a.append(ba);
+  const b = el('td'); const bb = el('div', 'bar'); bar(bb, count(rows, 'main'), `${name} v3`); b.append(bb);
+  a.style.minWidth = b.style.minWidth = '10rem';
+  tr.append(a, b); $('v3-rows').append(tr);
+});
+$('v3-sum').textContent = `메인 프레임 일치 ${same}/${tot} (${Math.round(same / tot * 100)}%), 서브 프레임이 붙은 제목 ${subs}건.`;
+</script>
+</body>
+</html>
