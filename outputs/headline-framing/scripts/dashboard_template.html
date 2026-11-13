@@ -102,6 +102,16 @@
   ul.todo { margin: .5rem 0 0; padding-left: 1.2rem; }
   ul.todo li { margin: .25rem 0; }
 
+  .dist-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
+  .seg-toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 2px; background: var(--panel); }
+  .seg-toggle button { all: unset; cursor: pointer; padding: .2rem .9rem; border-radius: 999px; font-size: .85rem; color: var(--muted); }
+  .seg-toggle button[aria-pressed="true"] { background: var(--fg); color: var(--bg); font-weight: 600; }
+  .seg-toggle button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .chip.sub { background: transparent !important; color: var(--muted); border: 1px solid var(--line); }
+  .diff { color: var(--muted); font-size: .75rem; margin-left: .3rem; white-space: nowrap; }
+  .diff b { color: var(--fg); font-weight: 600; }
+  .q { display: inline-block; font-size: .7rem; padding: 0 .35rem; border-radius: 4px; border: 1px dashed var(--muted); color: var(--muted); margin-left: .3rem; }
+
   #tip { position: fixed; pointer-events: none; z-index: 10; background: var(--fg); color: var(--bg); font-size: .8rem; padding: .35rem .55rem; border-radius: 6px; max-width: 18rem; opacity: 0; transition: opacity .1s; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 </style>
@@ -112,7 +122,7 @@
     <h1>헤드라인 프레이밍 파일럿</h1>
     <p class="muted" id="meta"></p>
     <p style="margin-top:.5rem">같은 사건을 언론사마다 어떤 프레임으로 제목을 붙였는지 비교한 1주치 파일럿이에요. 사건 카드를 누르면 언론사별 제목을 나란히 볼 수 있어요.</p>
-    <p class="status">현재 단계 · <b>파일럿 완료, 라벨링 기준 v3 확정 → 팀원 라벨링 준비 중</b> <span class="muted">(2026-11-13)</span></p>
+    <p class="status">현재 단계 · <b>v3 라벨 515건 완료 → 확인 질문 답변 · 검증 30건 라벨링</b> <span class="muted">(2026-11-13)</span></p>
   </header>
 
   <section aria-labelledby="h-prog">
@@ -124,7 +134,8 @@
       <li class="done"><b>1차 분류 (v1)</b><span class="muted">Claude가 515건 라벨</span></li>
       <li class="done"><b>기준 개정 (v3)</b><span class="muted">기본 사실 빼고 판단</span></li>
       <li class="done"><b>라벨링 스킬</b><span class="muted">59건 테스트</span></li>
-      <li class="next"><b>팀원 라벨링</b><span class="muted">v3 기준, 일치도 계산</span></li>
+      <li class="done"><b>v3 전체 분류</b><span class="muted">Claude가 515건 라벨</span></li>
+      <li class="next"><b>확인 · 검증</b><span class="muted">질문 8개, 검증 30건</span></li>
     </ol>
     <div class="kpis">
       <div class="card kpi"><div class="v" id="k-col">16,058</div><div class="l">수집한 기사</div></div>
@@ -135,7 +146,14 @@
   </section>
 
   <section aria-labelledby="h-dist">
-    <h2 id="h-dist">프레임 분포 (v1 기준)</h2>
+    <div class="dist-head">
+      <h2 id="h-dist">프레임 분포 (<span class="cur-name">v3</span> 기준)</h2>
+      <div class="seg-toggle" role="group" aria-label="분류 기준">
+        <button type="button" data-ver="v1" aria-pressed="false">v1</button>
+        <button type="button" data-ver="v3" aria-pressed="true">v3</button>
+      </div>
+    </div>
+    <p class="note">v1·v3 버튼으로 페이지 전체(분포, 사건 카드, 제목 목록)의 분류 기준을 바꿀 수 있어요. v3는 팀원 확인 질문(Q1~Q8) 반영 전 원본이에요.</p>
     <ul class="legend" id="legend"></ul>
     <p class="note">프레임 이름을 누르면 그 프레임만 진하게 보여요. 한 번 더 누르면 돌아와요. 막대 조각에 마우스를 올리면 건수가 나와요.</p>
     <div class="card" style="margin-top:.75rem">
@@ -169,8 +187,8 @@
   <section aria-labelledby="h-next">
     <h2 id="h-next">다음 할 일</h2>
     <ul class="todo">
-      <li>팀원별 독립 라벨링 (v3 코드북 기준)</li>
-      <li>일치도 계산 (Krippendorff's α, Cohen's κ): 사람끼리, 사람 vs v1, 사람 vs v3</li>
+      <li>v3 확인 질문 Q1~Q8 답변 → 최종본 (<code>labels_claude_v3_final.csv</code>)</li>
+      <li>검증 30건 팀원 라벨링 (<code>labeling/검증_*.xlsx</code>) → 일치도 계산 (Cohen's κ): 사람끼리, 사람 vs v1, 사람 vs v3</li>
       <li>인간적 흥미 프레임 추가 여부 결정 ("손 떨려 진료 못 해" 같은 호소)</li>
       <li>기간을 늘려 사건 30–40개, 약 2,000건으로 확대</li>
       <li>빅카인즈 이용약관의 결과 공개 범위 확인</li>
@@ -200,11 +218,18 @@ const D = JSON.parse(document.getElementById('data').textContent);
 const FR = ['사실 전달', '갈등', '원인·책임', '부정 결과·우려', '긍정 성과', '대응·조치', '기타'];
 const TYPES = ['종합일간지', '경제지', '방송'];
 const fi = (f) => Math.max(0, FR.indexOf(f));
-const H = D.headlines;
+const V3 = Object.fromEntries((D.v3 || []).map((r) => [r.id, r]));
+const H = D.headlines.map((r) => {
+  const v = V3[r.id] || {};
+  return { ...r, v1: r.frame, v3: v.main || '', v3sub: v.sub || '', q: v.q || '' };
+});
+const FULL = (D.v3 || []).length === H.length;   // v3가 515건 전부 있으면 페이지 전체를 v3로 볼 수 있음
+let ver = FULL ? 'v3' : 'v1';
 let focus = null;
+let openEv = null;
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
-const count = (rows, key = 'frame') => { const c = FR.map(() => 0); rows.forEach((r) => c[fi(r[key])]++); return c; };
+const count = (rows, key = ver) => { const c = FR.map(() => 0); rows.forEach((r) => c[fi(r[key])]++); return c; };
 
 // tooltip
 const tip = $('tip');
@@ -231,13 +256,16 @@ function dl(target, c) {
   const n = c.reduce((a, b) => a + b, 0);
   c.forEach((v, i) => { if (!v) return; const s = el('span'); s.innerHTML = `${FR[i]} <b>${v}</b> (${Math.round(v / n * 100)}%)`; target.append(s); });
 }
-function chip(f) { const i = fi(f); const c = el('span', `chip f${i}` + (focus === i ? ' on' : ''), f); c.dataset.f = i; c.style.background = `var(--f${i})`; return c; }
+function chip(f, sub) {
+  const i = fi(f);
+  const c = el('span', `chip f${i}` + (sub ? ' sub' : '') + (focus === i ? ' on' : ''), sub ? `서브 ${f}` : f);
+  c.dataset.f = i; if (!sub) c.style.background = `var(--f${i})`; return c;
+}
 
-// header + KPI
+// KPI
 const outlets = [...new Set(H.map((r) => r.outlet))];
 const evIds = [...new Set(H.map((r) => r.eid))];
 const dates = H.map((r) => r.date).sort();
-$('meta').textContent = `빅카인즈 ${dates[0]} – ${dates[dates.length - 1]} · 주요 언론사 ${outlets.length}곳 · 사건 ${evIds.length}개 · 헤드라인 ${H.length}건 · 프레임 분류: Claude (v1)`;
 $('k-out').textContent = outlets.length; $('k-ev').textContent = evIds.length; $('k-hl').textContent = H.length;
 
 // legend
@@ -253,37 +281,56 @@ function applyFocus() {
   document.querySelectorAll('[data-f]').forEach((n) => n.classList.toggle('on', Number(n.dataset.f) === focus));
 }
 
-// overall + by type
-const all = count(H); bar($('all-bar'), all, '전체'); dl($('all-dl'), all);
-TYPES.forEach((t) => {
-  const rows = H.filter((r) => r.outlet_type === t);
-  const row = el('div', 'row'); row.append(el('div', null, t));
-  const b = el('div', 'bar'); bar(b, count(rows), t); row.append(b, el('div', 'n', `${rows.length}건`));
-  $('type-rows').append(row);
-});
+// v1 / v3 toggle
+const toggle = document.querySelector('.seg-toggle');
+if (!FULL) toggle.hidden = true;
+toggle.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+  ver = b.dataset.ver;
+  toggle.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  render();
+}));
 
-// events
 const events = evIds.map((id) => {
   const rows = H.filter((r) => r.eid === id);
   return { id, name: rows[0].event, kw: rows[0].keywords, rows, outlets: new Set(rows.map((r) => r.outlet)).size };
 }).sort((a, b) => b.outlets - a.outlets || b.rows.length - a.rows.length);
-events.forEach((ev) => {
-  const c = count(ev.rows); const top = c.indexOf(Math.max(...c));
-  const b = el('button', 'ev'); b.type = 'button';
-  const t = el('div', 't'); t.append(el('div', null, ev.name), el('span', null, `${ev.outlets}곳 · ${ev.rows.length}건`));
-  const bb = el('div', 'bar'); bar(bb, c, ev.name);
-  b.append(t, el('div', 'k', ev.kw), bb, el('div', 'top', `가장 많은 프레임: ${FR[top]} ${c[top]}건`));
-  b.addEventListener('click', () => openEvent(ev));
-  $('events').append(b);
-});
 
-function openEvent(ev) {
+function render() {
+  document.querySelectorAll('.cur-name').forEach((n) => { n.textContent = ver; });
+  $('meta').textContent = `빅카인즈 ${dates[0]} – ${dates[dates.length - 1]} · 주요 언론사 ${outlets.length}곳 · 사건 ${evIds.length}개 · 헤드라인 ${H.length}건 · 프레임 분류: Claude (${ver})`;
+  const all = count(H); bar($('all-bar'), all, `전체 (${ver})`); dl($('all-dl'), all);
+  $('type-rows').replaceChildren();
+  TYPES.forEach((t) => {
+    const rows = H.filter((r) => r.outlet_type === t);
+    const row = el('div', 'row'); row.append(el('div', null, t));
+    const b = el('div', 'bar'); bar(b, count(rows), t); row.append(b, el('div', 'n', `${rows.length}건`));
+    $('type-rows').append(row);
+  });
+  $('events').replaceChildren();
+  events.forEach((ev) => {
+    const c = count(ev.rows); const top = c.indexOf(Math.max(...c));
+    const b = el('button', 'ev'); b.type = 'button';
+    const t = el('div', 't'); t.append(el('div', null, ev.name), el('span', null, `${ev.outlets}곳 · ${ev.rows.length}건`));
+    const bb = el('div', 'bar'); bar(bb, c, ev.name);
+    const ch = FULL ? ev.rows.filter((r) => r.v1 !== r.v3).length : 0;
+    b.append(t, el('div', 'k', ev.kw), bb,
+      el('div', 'top', `가장 많은 프레임: ${FR[top]} ${c[top]}건` + (FULL ? ` · v1과 다른 제목 ${ch}건` : '')));
+    b.addEventListener('click', () => openEvent(ev));
+    $('events').append(b);
+  });
+  if (openEv) openEvent(openEv, false);
+  applyFocus();
+}
+
+function openEvent(ev, scroll = true) {
+  openEv = ev;
   $('events-sec').hidden = true; $('detail').hidden = false;
   $('d-title').textContent = ev.name;
   const ds = ev.rows.map((r) => r.date).sort();
-  $('d-meta').textContent = `${ds[0]} – ${ds[ds.length - 1]} · 언론사 ${ev.outlets}곳 · 제목 ${ev.rows.length}건 · 키워드: ${ev.kw}`;
+  $('d-meta').textContent = `${ds[0]} – ${ds[ds.length - 1]} · 언론사 ${ev.outlets}곳 · 제목 ${ev.rows.length}건 · 키워드: ${ev.kw} · 분류 기준: ${ver}`;
   const c = count(ev.rows); bar($('d-bar'), c, ev.name); dl($('d-dl'), c);
   const g = $('d-groups'); g.replaceChildren();
+  const other = ver === 'v3' ? 'v1' : 'v3';
   TYPES.forEach((t) => {
     const box = el('div'); box.append(el('h3', null, t));
     const wrap = el('div', 'outlets');
@@ -295,7 +342,11 @@ function openEvent(ev) {
       const card = el('div', 'ol'); card.append(el('div', 'name', `${o} · ${byO[o].length}건`));
       const ul = el('ul');
       byO[o].sort((a, b) => a.date.localeCompare(b.date)).forEach((r) => {
-        const li = el('li'); li.append(chip(r.frame), document.createTextNode(r.headline), el('span', 'd', r.date.slice(5)));
+        const li = el('li'); li.append(chip(r[ver]));
+        if (ver === 'v3' && r.v3sub) li.append(chip(r.v3sub, true));
+        li.append(document.createTextNode(r.headline), el('span', 'd', r.date.slice(5)));
+        if (FULL && r.v1 !== r.v3) { const d = el('span', 'diff', `${other}: `); d.append(el('b', null, r[other])); li.append(d); }
+        if (ver === 'v3' && r.q) { const q = el('span', 'q', r.q); q.title = '팀원에게 확인 중인 제목'; li.append(q); }
         ul.append(li);
       });
       card.append(ul); wrap.append(card);
@@ -303,11 +354,11 @@ function openEvent(ev) {
     box.append(wrap); g.append(box);
   });
   applyFocus();
-  $('detail').scrollIntoView({ block: 'start' });
-  $('back').focus({ preventScroll: true });
+  if (scroll) { $('detail').scrollIntoView({ block: 'start' }); $('back').focus({ preventScroll: true }); }
 }
-$('back').addEventListener('click', () => { $('detail').hidden = true; $('events-sec').hidden = false; $('events-sec').scrollIntoView({ block: 'start' }); });
+$('back').addEventListener('click', () => { openEv = null; $('detail').hidden = true; $('events-sec').hidden = false; $('events-sec').scrollIntoView({ block: 'start' }); });
 
+render();
 </script>
 </body>
 </html>
