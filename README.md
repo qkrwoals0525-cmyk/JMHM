@@ -46,7 +46,8 @@ context/
   logs/                   ← 세션마다 새 파일 1개 (YYYY-MM-DD_HHMM_이름.md)
 data/  outputs/           ← 데이터 · 산출물
 scripts/ctx-sync.sh       ← pull / push 한 번에
-.claude/skills/           ← /sync-start, /sync-end (Claude Code용, git으로 같이 공유됨)
+.claude/skills/           ← /sync-start, /sync-end, headline-frame-labeling (Claude Code용, git으로 같이 공유됨)
+                            Cowork용 설치는 outputs/headline-framing/skills/README.md 참고
 ```
 
 ## 매일 쓰는 법
