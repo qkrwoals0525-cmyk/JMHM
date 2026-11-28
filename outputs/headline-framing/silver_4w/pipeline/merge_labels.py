@@ -6,7 +6,7 @@ d['n'] = d.hid.str[3:].astype(int)
 # 1) 팀 공식 v3 라벨 (파일럿 주, 검증 30건 제외)
 l = pd.read_csv('/home/claude/jmhm/outputs/headline-framing/labels/labels_claude_v3.csv', encoding='utf-8-sig')
 v = set(pd.read_csv('/home/claude/jmhm/data/headline-framing/pilot/verify_ids.csv', encoding='utf-8-sig').id)
-l = l[~l.id.isin(v)].fillna('')
+l = l.fillna('')  # 검증 30건도 포함 (훈민 요청, 2026-11-28)
 v3 = {(r['언론사'], r['제목']): r for _, r in l.iterrows()}
 # 2) 이번에 붙인 라벨
 mine = {}; notes = []
@@ -31,8 +31,6 @@ def fixev(ev, h):
 rows = []
 for r in d.itertuples():
     base = dict(hid=r.hid, news_id=r.news_id, week=r.week, event=r.event, basefact=r.basefact, date=r.date, outlet=r.outlet, headline=r.headline)
-    if r.verify:
-        rows.append(base | dict(main='검증 중', main_ev='', sub='', sub_ev='', source='검증 중')); continue
     k = (r.outlet, r.headline)
     if r.week == 'W4' and k in v3:
         x = v3[k]

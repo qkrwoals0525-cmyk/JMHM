@@ -12,7 +12,7 @@
 | `weeks.csv` | 주별 원본 파일과 수집 건수, 반영 여부 |
 | `pipeline/` | 만들 때 쓴 스크립트와 라벨 원본(`lab_*.txt`). 경로는 작업 환경 기준이라 그대로는 안 돌아가요 |
 
-- `라벨 출처`: `silver v4` = 이번에 붙임 / `silver v4 (팀 v3에서)` = 파일럿 주에서 `labels_claude_v3.csv` 라벨로 시작해 v4에서 바뀐 규칙만 다시 판단 / `검증 중` = 검증 30건이라 라벨을 붙이지 않음
+- `라벨 출처`: `silver v4` = 이번에 붙임 / `silver v4 (팀 v3에서)` = 파일럿 주에서 `labels_claude_v3.csv` 라벨로 시작해 v4에서 바뀐 규칙만 다시 판단. 검증 30건도 2026-11-28부터 라벨을 보여줌 (훈민 요청)
 - `v3 메인 프레임`: 코드북 v3 때의 메인 프레임 (v4에서 무엇이 바뀌었는지 비교용)
 - `pipeline/v4_overrides.txt`: v3 라벨에서 v4로 바뀐 제목, `v4_notes.txt`: v4로도 애매한 사례
 - 대시보드 다시 만들기: 저장소 루트에서 `python outputs/headline-framing/scripts/build_dashboard_4w.py` → `pages/dashboard_4w.html`

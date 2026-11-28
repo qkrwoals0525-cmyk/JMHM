@@ -6,7 +6,6 @@
 표준 라이브러리만 쓴다.
 입력: outputs/headline-framing/silver_4w/{weeks,events_4w,labels_silver_4w,ambiguous_4w,excluded_events_4w}.csv
       scripts/dashboard_4w_template.html, scripts/dashboard_4w.js
-검증 30건은 labels_silver_4w.csv에서 이미 '검증 중'으로 가려져 있다. 여기서도 한 번 더 확인한다.
 """
 import csv
 import html
@@ -32,12 +31,6 @@ weeks = [{"id": r["week"], "label": r["label"], "range": r["range"], "collected"
 events = [{"key": r["event_id"], "w": r["week"], "name": r["event"], "basefact": r["기본 사실"], "kw": r["keywords"]}
           for r in read(SRC / "events_4w.csv")]
 rows = read(SRC / "labels_silver_4w.csv")
-
-# 검증 30건 안전장치: 파일럿 검증 id의 (언론사, 제목)이 라벨을 달고 있으면 멈춘다
-pilot = {r["id"]: (r["언론사"], r["제목"]) for r in read(ROOT / "data/headline-framing/pilot/headlines.csv")}
-vkeys = {pilot[r["id"]] for r in read(ROOT / "data/headline-framing/pilot/verify_ids.csv")}
-leak = [r["hid"] for r in rows if (r["outlet"], r["headline"]) in vkeys and r["메인 프레임"] != "검증 중"]
-assert not leak, f"검증 30건 라벨이 보이게 됨: {leak}"
 
 headlines = [{"id": r["hid"], "w": r["week"], "ev": r["event_id"], "date": r["date"], "outlet": r["outlet"],
               "type": r["outlet_type"], "headline": r["headline"], "main": r["메인 프레임"], "mev": r["메인 근거"],
@@ -74,7 +67,6 @@ method = (
     "<li>제목 글자 2~3개 묶음(char 2~3gram) TF-IDF와 빅카인즈 키워드 TF-IDF를 반반 섞고, 코사인 유사도 0.5 이상이면 같은 사건으로 이었어요(union-find). <code>scripts/cluster.py</code></li>"
     "<li>12곳 중 10곳 이상이 다룬 묶음만 남겼어요. 그 뒤에 날마다 방향이 바뀌는 주가 사건(코스피 급등·급락)과 다른 날 따로 쏜 북한 미사일은 날짜별로 나눴고, 묶음에 섞여 들어온 다른 주제 제목은 뺐어요. 그래서 9곳만 남은 사건도 있어요.</li>"
     "<li>라벨은 코드북 v4(D-004) 기준이에요. 파일럿 주(4주)에서 팀 v3 라벨(<code>labels_claude_v3.csv</code>)이 있던 제목은 그 라벨에서 시작해 v4에서 바뀐 규칙만 다시 판단했어요. 전부 Claude가 붙인 silver 라벨이에요.</li>"
-    "<li>검증 30건(<code>verify_ids.csv</code>)은 라벨을 붙이지 않고 \"검증 중\"으로만 보여줘요.</li>"
     f"<li>개인 피해자 중심 범죄 사건은 뺐어요:<ul>{ex_li}</ul></li>"
     "<li>막대는 각 사건·유형의 제목 프레임 비율일 뿐이에요. 특정 언론사의 성향을 판정하는 자료로 쓰지 않아요.</li>"
     "</ul>"
