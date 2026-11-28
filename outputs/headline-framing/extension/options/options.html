@@ -43,8 +43,13 @@
     <label for="baseUrl">주소</label>
     <input id="baseUrl" placeholder="비우면 기본 주소">
 
-    <label for="model">모델</label>
+    <label for="model">모델 — 기사 하나 분석</label>
     <input id="model" list="models" placeholder="비우면 기본 모델">
+    <div class="hint">자주 누르는 "프레임 분석"에 씁니다. 가볍고 무료 한도가 넉넉한 모델을 추천해요.</div>
+
+    <label for="compareModel">모델 — 다른 언론사와 비교</label>
+    <input id="compareModel" list="models" placeholder="비우면 기본 모델">
+    <div class="hint">"다른 언론사와 비교"에만 씁니다. 여러 제목을 한 번에 판단해서 한 단계 큰 모델을 추천해요.</div>
     <datalist id="models"></datalist>
     <div class="hint">무료 모델 이름은 자주 바뀝니다. "모델 목록 불러오기"로 지금 쓸 수 있는 이름을 확인하세요.</div>
 

@@ -30,7 +30,12 @@
   .dist { margin-bottom:6px; }
   .dist .lbl { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin:8px 0 3px; }
   .bar { display:flex; gap:2px; height:14px; }
-  .seg { height:100%; min-width:3px; }
+  .seg { height:100%; min-width:3px; cursor:pointer; }
+  .seg:hover, .seg:focus-visible { filter:brightness(1.12); outline:none; box-shadow:0 0 0 2px var(--bg), 0 0 0 3px var(--fg); }
+  .legend .go { cursor:pointer; border-radius:4px; padding:1px 4px; margin:-1px -4px; }
+  .legend .go:hover, .legend .go:focus-visible { background:var(--bg2); outline:none; }
+  h3.flash { animation:hf-flash 1.2s ease; border-radius:4px; }
+  @keyframes hf-flash { 0%, 40% { background:var(--mark); } 100% { background:transparent; } }
   .seg:first-child { border-radius:4px 0 0 4px; } .seg:last-child { border-radius:0 4px 4px 0; } .seg:only-child { border-radius:4px; }
   .legend { display:flex; flex-wrap:wrap; gap:4px 12px; margin:10px 0 14px; font-size:12px; }
   .legend span { display:inline-flex; align-items:center; gap:5px; }
@@ -122,7 +127,7 @@
     const m = counts(rows, labels);
     const total = rows.length || 1;
     const segs = [...m.entries()].filter(([, n]) => n > 0)
-      .map(([f, n]) => `<div class="seg" style="flex:${n};background:${color(f)}" data-tip="${esc(`${f} ${n}건 (${Math.round((n / total) * 100)}%)`)}"></div>`).join("");
+      .map(([f, n]) => `<div class="seg" role="button" tabindex="0" data-go="${esc(f)}" style="flex:${n};background:${color(f)}" data-tip="${esc(`${f} ${n}건 (${Math.round((n / total) * 100)}%) · 눌러서 목록 보기`)}" aria-label="${esc(`${f} ${n}건, 목록으로 이동`)}"></div>`).join("");
     return `<div class="lbl"><span>${esc(label)}</span><span>${rows.length}건</span></div><div class="bar" role="img" aria-label="${esc(label + " 프레임 분포: " + [...m.entries()].filter(([, n]) => n).map(([f, n]) => f + " " + n).join(", "))}">${segs}</div>`;
   }
 
@@ -133,11 +138,11 @@
     const pilotRows = headlines.filter((h) => h.pilotPress);
     const all = counts(headlines, labels);
     const legend = [...FRAMES, NONE].filter((f) => all.get(f) > 0)
-      .map((f) => `<span><i class="sw" style="background:${color(f)}"></i>${esc(f)} ${all.get(f)}</span>`).join("");
+      .map((f) => `<span class="go" role="button" tabindex="0" data-go="${esc(f)}" title="${esc(f)} 목록으로 이동"><i class="sw" style="background:${color(f)}"></i>${esc(f)} ${all.get(f)}</span>`).join("");
 
     const rows = filter === "pilot" ? pilotRows : headlines;
     const groups = [...FRAMES, NONE].map((f) => [f, rows.filter((h) => ((labels[h.id] && labels[h.id].main) || NONE) === f)]).filter(([, r]) => r.length);
-    const list = groups.map(([f, r]) => `<h3><i class="sw" style="background:${color(f)}"></i>${esc(f)} <span class="n">${r.length}건</span></h3><ul>${
+    const list = groups.map(([f, r]) => `<h3 data-frame="${esc(f)}" tabindex="-1"><i class="sw" style="background:${color(f)}"></i>${esc(f)} <span class="n">${r.length}건</span></h3><ul>${
       r.map((h) => {
         const l = labels[h.id] || {};
         const sub = l.sub ? `<span class="chip"><i class="sw" style="background:${color(l.sub)}"></i>서브 ${esc(l.sub)}</span>` : "";
@@ -148,7 +153,7 @@
       }).join("")}</ul>`).join("");
 
     const notes = [
-      `${esc(result.model)} 판단 · 코드북 ${esc(result.codebookVersion)} · ${result.cached ? "저장된 결과" : "방금 분석"}`,
+      `${esc(result.model)} 판단 · 코드북 ${esc(result.codebookVersion)}${result.exampleCount ? ` · 팀 라벨 예시 ${result.exampleCount}건 참고` : ""} · ${result.cached ? "저장된 결과" : "방금 분석"}`,
       "참고용 자동 분류입니다. 사람 라벨과 일치도는 아직 검증 전이에요.",
       result.truncated ? `기사가 많아 ${result.truncated}건은 분석하지 않았어요.` : "",
       result.problems && result.problems.length ? `확인 필요: ${esc(result.problems.join(", "))}` : "",
@@ -169,7 +174,25 @@
     root.querySelectorAll("[data-f]").forEach((b) => (b.onclick = () => { state.filter = b.dataset.f; render(); }));
     root.querySelector("[data-act=redo]").onclick = () => state.onRedo && state.onRedo();
     const sa = root.querySelector("[data-act=scope-all]"); if (sa) sa.onclick = () => state.onScope && state.onScope("all");
+    bindJumps();
     bindTips();
+  }
+
+  // 막대 조각·범례를 누르면 그 프레임 목록으로 스크롤
+  function bindJumps() {
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const go = (f) => {
+      let h = [...root.querySelectorAll("h3[data-frame]")].find((x) => x.dataset.frame === f);
+      if (!h && state.filter === "pilot") { state.filter = "all"; render(); return go(f); } // 12곳만 보기에서 숨겨진 경우
+      if (!h) return;
+      h.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      h.focus({ preventScroll: true });
+      h.classList.remove("flash"); void h.offsetWidth; h.classList.add("flash");
+    };
+    root.querySelectorAll("[data-go]").forEach((el) => {
+      el.onclick = () => go(el.dataset.go);
+      el.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(el.dataset.go); } };
+    });
   }
 
   function bindTips() {

@@ -187,7 +187,7 @@
       ? `<button class="hf-act" data-a="cmp">다른 언론사와 비교${pilotN ? ` (주요 12곳 ${pilotN}건 더)` : ""}</button>` : "";
     box.innerHTML = `<div class="hf-row">${main}<span class="hf-sp"></span><button class="hf-x" title="닫기">×</button></div>
       ${sub}${left}${facts}${warn}
-      <div class="hf-row">${cmp}<button class="hf-act" data-a="redo" title="저장된 결과 대신 새로 분석">다시 분석</button><span class="hf-muted">${esc(r.model)}${r.cached ? " · 저장된 결과" : ""} · 참고용</span></div>`;
+      <div class="hf-row">${cmp}<button class="hf-act" data-a="redo" title="저장된 결과 대신 새로 분석">다시 분석</button><span class="hf-muted">${esc(r.model)}${r.exampleCount ? ` · 팀 예시 ${r.exampleCount}건 참고` : ""}${r.cached ? " · 저장된 결과" : ""} · 참고용</span></div>`;
     box.querySelector(".hf-x").onclick = () => box.remove();
     box.querySelector('[data-a="redo"]').onclick = () => analyzeOne(h, { ...ctx, force: true });
     const c = box.querySelector('[data-a="cmp"]'); if (c) c.onclick = ctx.compare;

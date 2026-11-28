@@ -4,20 +4,25 @@
 
 const FRAMES = ["사실 전달", "갈등", "원인·책임", "부정 결과·우려", "긍정 성과", "대응·조치", "기타"];
 // 프롬프트를 바꾸면 올린다 (캐시된 옛 결과를 쓰지 않도록)
-const PROMPT_VERSION = "p2";
+const PROMPT_VERSION = "p3";
 const MAX_HEADLINES = 100; // 무료 한도와 응답 길이를 생각한 상한 (넘으면 패널에 안내)
 
 const PROVIDERS = {
-  gemini: { baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai", model: "gemini-3.5-flash-lite", needsKey: true },
-  ollama: { baseUrl: "http://localhost:11434/v1", model: "qwen2.5:7b", needsKey: false },
-  custom: { baseUrl: "", model: "", needsKey: false },
+  // model: 기사 하나 분석 (자주 누름 → 가볍고 한도 넉넉한 모델)
+  // compareModel: 다른 언론사와 비교 (가끔 누름, 여러 건을 한 번에 판단 → 한 단계 큰 모델)
+  gemini: { baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai", model: "gemini-3.5-flash-lite", compareModel: "gemini-3.5-flash", needsKey: true },
+  ollama: { baseUrl: "http://localhost:11434/v1", model: "qwen2.5:7b", compareModel: "", needsKey: false },
+  custom: { baseUrl: "", model: "", compareModel: "", needsKey: false },
 };
 
 async function getSettings() {
   const { settings } = await chrome.storage.local.get("settings");
-  const s = { provider: "gemini", apiKey: "", baseUrl: "", model: "", ...(settings || {}) };
+  const s = { provider: "gemini", apiKey: "", baseUrl: "", model: "", compareModel: "", ...(settings || {}) };
   const d = PROVIDERS[s.provider] || PROVIDERS.custom;
-  return { ...s, baseUrl: (s.baseUrl || d.baseUrl).replace(/\/+$/, ""), model: s.model || d.model, needsKey: d.needsKey };
+  const model = s.model || d.model;
+  // 비교용 모델을 비우면 그 LLM의 기본 비교 모델, 그것도 없으면 위 모델을 그대로 쓴다
+  const compareModel = s.compareModel || d.compareModel || model;
+  return { ...s, baseUrl: (s.baseUrl || d.baseUrl).replace(/\/+$/, ""), model, compareModel, needsKey: d.needsKey };
 }
 
 let codebookCache = null;
@@ -28,6 +33,88 @@ async function getCodebook() {
     codebookCache = { text, version: m ? m[1] : "v?" };
   }
   return codebookCache;
+}
+
+// ───────── 팀 라벨 예시 (few-shot) ─────────
+// prompt/examples.json 은 scripts/build_extension_examples.py 가 팀 라벨에서 만든다.
+// 규칙은 코드북 하나뿐이고(D-003), 예시는 팀이 그 규칙을 어떻게 적용했는지 보여 주는 참고 자료다.
+const EX_SIMILAR = 6;   // 글자가 비슷한 예시 수
+const EX_MAX = 12;      // 프레임별 보충까지 합친 최대 수
+
+let examplesCache = null;
+async function getExamples() {
+  if (!examplesCache) {
+    try {
+      const data = await (await fetch(chrome.runtime.getURL("prompt/examples.json"))).json();
+      const list = (data.examples || []).map((e) => ({ ...e, grams: bigrams(e.t) }));
+      examplesCache = { list, count: list.length, version: `${data.codebook || "v?"}-${list.length}` };
+    } catch (e) {
+      console.warn("examples.json 을 읽지 못해 예시 없이 분석합니다", e);
+      examplesCache = { list: [], count: 0, version: "none" };
+    }
+  }
+  return examplesCache;
+}
+
+// 공백·기호를 뺀 글자 2개씩 묶음 (한국어 제목 유사도에 충분히 쓸 만함)
+function bigrams(text) {
+  // 숫자는 뺀다 ("2028년", "247만장" 같은 수치가 겹친다고 비슷한 제목이 되지는 않음)
+  const s = String(text).replace(/[\s\p{P}\p{S}\p{N}]/gu, "");
+  const set = new Set();
+  for (let i = 0; i < s.length - 1; i++) set.add(s.slice(i, i + 2));
+  return set;
+}
+
+function similarity(a, b) {
+  if (!a.size || !b.size) return 0;
+  let n = 0;
+  for (const g of a) if (b.has(g)) n++;
+  return n / Math.sqrt(a.size * b.size);
+}
+
+// 분석할 제목들과 비슷한 예시 + 빠진 프레임마다 가장 비슷한 예시 1개 (사실 전달로만 몰리지 않게)
+function pickExamples(examples, titles) {
+  if (!examples.list.length) return [];
+  const targets = titles.map(bigrams);
+  const own = new Set(titles);
+  const scored = examples.list
+    .filter((e) => !own.has(e.t))
+    .map((e) => ({ e, score: Math.max(...targets.map((t) => similarity(t, e.grams))) }))
+    .sort((a, b) => b.score - a.score);
+  // 한 사건(같은 기본 사실)의 예시가 몰리지 않게 사건당 2건까지,
+  // 팀 라벨의 절반이 사실 전달이라 비슷한 예시가 사실 전달로만 채워지지 않게 3건까지
+  const perEvent = new Map();
+  const picked = [];
+  let facts = 0;
+  for (const { e } of scored) {
+    if (picked.length >= EX_SIMILAR) break;
+    const n = perEvent.get(e.b) || 0;
+    if (n >= 2) continue;
+    if (e.m === "사실 전달" && facts >= 3) continue;
+    perEvent.set(e.b, n + 1);
+    if (e.m === "사실 전달") facts++;
+    picked.push(e);
+  }
+  for (const f of FRAMES.filter((f) => f !== "기타")) {
+    if (picked.length >= EX_MAX) break;
+    if (picked.some((e) => e.m === f)) continue;
+    const best = scored.find((x) => x.e.m === f);
+    if (best) picked.push(best.e);
+  }
+  return picked;
+}
+
+function examplesBlock(picked) {
+  if (!picked.length) return [];
+  return [
+    "",
+    `팀 라벨 예시 ${picked.length}건 (같은 코드북으로 팀이 붙인 파일럿 라벨. 판단 방식을 맞추는 참고용이고, 규칙은 코드북을 따른다. 예시의 사건과 지금 사건은 다르다):`,
+    ...picked.map((e) => {
+      const main = e.me ? `${e.m} (근거: ${e.me})` : e.m;
+      const sub = e.s ? ` / 서브: ${e.s}${e.se ? ` (근거: ${e.se})` : ""}` : "";
+      return `- 기본 사실: ${e.b} | 제목: ${e.t} → 메인: ${main}${sub}`;
+    }),
+  ];
 }
 
 function systemMessage(codebook) {
@@ -59,10 +146,11 @@ const clusterNote = (cluster) => cluster && cluster.title && cluster.title !== "
   ? `(네이버가 붙인 묶음 이름: "${cluster.title}" — 네이버의 표현이므로 기본 사실로 그대로 쓰지 말고 참고만 한다)` : "";
 
 // 묶음 전체: 모든 제목에 라벨
-function buildMessages(codebook, cluster, headlines) {
+function buildMessages(codebook, cluster, headlines, picked = []) {
   const user = [
     `아래는 같은 사건을 다룬 헤드라인 ${headlines.length}건이다.`,
     clusterNote(cluster),
+    ...examplesBlock(picked),
     "",
     "할 일:",
     ...BASEFACT_STEP,
@@ -79,12 +167,13 @@ function buildMessages(codebook, cluster, headlines) {
 }
 
 // 기사 하나: 같은 사건 제목들은 기본 사실을 정하는 참고용, 라벨은 대상 제목 하나만 (출력이 짧아 빠르다)
-function buildSingleMessages(codebook, cluster, target, context) {
+function buildSingleMessages(codebook, cluster, target, context, picked = []) {
   const user = [
     context.length
       ? `라벨을 붙일 제목은 하나다. 아래 '같은 사건의 다른 제목' ${context.length}건은 기본 사실을 정하는 데만 참고하고, 라벨은 붙이지 않는다.`
       : "라벨을 붙일 제목은 하나다. 같은 사건의 다른 제목이 없으니 기본 사실은 이 제목에서 평가하는 말을 뺀 사실(누가, 무엇을, 수치)로 추정한다.",
     clusterNote(cluster),
+    ...examplesBlock(picked),
     "",
     "할 일:",
     ...BASEFACT_STEP,
@@ -186,18 +275,21 @@ async function hashKey(parts) {
 }
 
 async function analyzeCluster({ cluster, headlines, force }) {
-  const settings = await getSettings();
+  const base = await getSettings();
+  const settings = { ...base, model: base.compareModel }; // 비교는 비교용 모델
   const codebook = await getCodebook();
   const used = headlines.slice(0, MAX_HEADLINES).map((h, i) => ({ ...h, key: `h${i + 1}` }));
   const ids = used.map((h) => h.id).sort();
-  const cacheKey = "c_" + (await hashKey([PROMPT_VERSION, settings.provider, settings.model, codebook.version, cluster.clusterId, ...ids]));
+  const examples = await getExamples();
+  const cacheKey = "c_" + (await hashKey([PROMPT_VERSION, examples.version, settings.provider, settings.model, codebook.version, cluster.clusterId, ...ids]));
 
   if (!force) {
     const hit = (await chrome.storage.local.get(cacheKey))[cacheKey];
     if (hit) return { ...hit, cached: true };
   }
 
-  const raw = await callLLM(settings, buildMessages(codebook, cluster, used));
+  const picked = pickExamples(examples, used.map((h) => h.title));
+  const raw = await callLLM(settings, buildMessages(codebook, cluster, used, picked));
   const parsed = extractJson(raw);
   const { labels, problems } = validate(parsed, used);
   const result = {
@@ -206,6 +298,7 @@ async function analyzeCluster({ cluster, headlines, force }) {
     labels,
     problems,
     truncated: headlines.length > used.length ? headlines.length - used.length : 0,
+    exampleCount: picked.length,
     model: settings.model,
     provider: settings.provider,
     codebookVersion: codebook.version,
@@ -221,14 +314,16 @@ async function analyzeHeadline({ cluster, target, context, force }) {
   const settings = await getSettings();
   const codebook = await getCodebook();
   const ctx = [...new Set((context || []).filter((t) => t && t !== target.title))].slice(0, MAX_CONTEXT);
-  const cacheKey = "s_" + (await hashKey([PROMPT_VERSION, settings.provider, settings.model, codebook.version, target.id, String(ctx.length > 0)]));
+  const examples = await getExamples();
+  const cacheKey = "s_" + (await hashKey([PROMPT_VERSION, examples.version, settings.provider, settings.model, codebook.version, target.id, String(ctx.length > 0)]));
 
   if (!force) {
     const hit = (await chrome.storage.local.get(cacheKey))[cacheKey];
     if (hit) return { ...hit, cached: true };
   }
 
-  const raw = await callLLM(settings, buildSingleMessages(codebook, cluster, target, ctx));
+  const picked = pickExamples(examples, [target.title]);
+  const raw = await callLLM(settings, buildSingleMessages(codebook, cluster, target, ctx, picked));
   const parsed = extractJson(raw);
   const one = { ...target, key: "t" };
   const { labels, problems } = validate(parsed, [one]);
@@ -238,6 +333,7 @@ async function analyzeHeadline({ cluster, target, context, force }) {
     label: labels[target.id] || null,
     problems,
     contextCount: ctx.length,
+    exampleCount: picked.length,
     model: settings.model,
     codebookVersion: codebook.version,
     analyzedAt: new Date().toISOString(),
