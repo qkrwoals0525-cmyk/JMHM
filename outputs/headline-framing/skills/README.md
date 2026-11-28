@@ -1,6 +1,6 @@
 # 헤드라인 프레임 라벨링 스킬 — 설치 방법
 
-`headline-frame-labeling/SKILL.md`는 코드북 v3 기준으로 헤드라인에 메인·서브 프레임과 근거를 붙이는 Claude 스킬입니다. (훈민 작성)
+`headline-frame-labeling/SKILL.md`는 코드북 v4 기준으로 헤드라인에 메인·서브 프레임과 근거를 붙이는 Claude 스킬입니다. (훈민 작성)
 
 ## Claude Code에서 쓰기 — 설치 필요 없음
 

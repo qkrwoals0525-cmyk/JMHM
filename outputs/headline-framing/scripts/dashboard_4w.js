@@ -4,7 +4,7 @@ const TYPES = ['종합일간지', '경제지', '방송'];
 const VF = '검증 중';
 const fi = (f) => Math.max(0, FR.indexOf(f));
 const WK = Object.fromEntries(D.weeks.map((w) => [w.id, w]));
-let week = 'all';
+let week = (D.weeks.find((w) => w.available) || D.weeks[0]).id;
 let focus = null;
 let openKey = null;
 const $ = (id) => document.getElementById(id);
@@ -63,7 +63,7 @@ function applyFocus() {
 }
 
 // 주 선택
-const wbtn = [['all', '전체']].concat(D.weeks.map((w) => [w.id, w.label]));
+const wbtn = D.weeks.map((w) => [w.id, `${w.label} · ${w.range}`]).concat([['all', '전체']]);
 wbtn.forEach(([id, label]) => {
   const b = el('button', null, label); b.type = 'button'; b.dataset.w = id;
   b.setAttribute('aria-pressed', String(id === week));
@@ -86,16 +86,16 @@ function render() {
   const H = D.headlines.filter(inWeek);
   const evs = EVENTS.filter(inWeek);
   const wk = week === 'all' ? D.weeks.filter((w) => w.available) : [WK[week]];
-  const curName = week === 'all' ? '전체' : WK[week].label + ` (${WK[week].range})`;
+  const curName = week === 'all' ? '전체' : `${WK[week].label} · ${WK[week].range}`;
   document.querySelectorAll('.cur-name').forEach((n) => { n.textContent = curName; });
   const vf = H.length - labeled(H).length;
-  $('meta').textContent = `빅카인즈 ${wk.map((w) => w.range).join(', ')} · 언론사 ${new Set(H.map((r) => r.outlet)).size}곳 · 사건 ${evs.length}개 · 헤드라인 ${H.length.toLocaleString()}건 · 프레임: Claude silver (코드북 v3)`;
+  $('meta').textContent = `빅카인즈 ${wk.map((w) => w.range).join(', ')} · 언론사 ${new Set(H.map((r) => r.outlet)).size}곳 · 사건 ${evs.length}개 · 헤드라인 ${H.length.toLocaleString()}건 · 프레임: Claude silver (코드북 v4)`;
   $('k-col').textContent = wk.reduce((a, w) => a + w.collected, 0).toLocaleString();
   $('k-out').textContent = new Set(H.map((r) => r.outlet)).size;
   $('k-ev').textContent = evs.length;
   $('k-hl').textContent = H.length.toLocaleString();
   const miss = D.weeks.filter((w) => !w.available).map((w) => `${w.label}(${w.range})`);
-  $('k-note').textContent = (miss.length ? `${miss.join(', ')}는 엑셀을 아직 못 받아서 비어 있어요. ` : '') + (vf ? `"검증 중" ${vf}건은 팀원 검증이 끝날 때까지 라벨을 가렸어요.` : '');
+  $('k-note').textContent = (miss.length ? `${miss.join(', ')}는 엑셀을 아직 못 받아서 비어 있어요. ` : '') + (vf ? `"검증 중" ${vf}건은 라벨을 가려 뒀어요.` : '') + (D.changed ? ` 코드북 v3 때보다 메인 프레임이 바뀐 제목은 ${D.changed}건이에요.` : '');
   const all = count(H); $('all-h').textContent = `메인 프레임 ${labeled(H).length.toLocaleString()}건`; bar($('all-bar'), all, '전체'); dl($('all-dl'), all);
   $('type-rows').replaceChildren();
   TYPES.forEach((t) => {
@@ -107,16 +107,33 @@ function render() {
   const subN = labeled(H).filter((r) => r.sub).length;
   $('type-note').textContent = `서브 프레임이 붙은 제목은 ${subN}건(${(subN / Math.max(1, labeled(H).length) * 100).toFixed(1)}%)이에요. 코드북대로 두 프레임이 정말 대등할 때만 붙였어요.`;
   $('events').replaceChildren();
-  evs.forEach((ev) => {
-    const c = count(ev.rows); const top = c.indexOf(Math.max(...c));
-    const b = el('button', 'ev'); b.type = 'button';
-    const t = el('div', 't'); const nm = el('div'); nm.append(el('span', 'wk', WK[ev.w].label), document.createTextNode(ev.name));
-    t.append(nm, el('span', null, `${ev.outlets}곳 · ${ev.rows.length}건`));
-    const bb = el('div', 'bar'); bar(bb, c, ev.name);
-    b.append(t, el('div', 'k', ev.kw), bb, el('div', 'top', `가장 많은 프레임: ${FR[top]} ${c[top]}건`));
-    b.addEventListener('click', () => openEvent(ev));
-    $('events').append(b);
-  });
+  if (week === 'all') {
+    $('ev-note').textContent = '주를 누르면 그 주의 사건 목록이 열려요.';
+    D.weeks.forEach((w) => {
+      const wr = D.headlines.filter((r) => r.w === w.id);
+      const b = el('button', 'ev wsum'); b.type = 'button';
+      const t = el('div', 't'); t.append(el('div', null, `${w.label} · ${w.range}`), el('span', null, w.available ? `사건 ${EVENTS.filter((e) => e.w === w.id).length}개 · ${wr.length}건` : '데이터 없음'));
+      b.append(t);
+      if (w.available) {
+        const c = count(wr); const top = c.indexOf(Math.max(...c));
+        const bb = el('div', 'bar'); bar(bb, c, w.label);
+        b.append(el('div', 'k', EVENTS.filter((e) => e.w === w.id).slice(0, 4).map((e) => e.name).join(' · ') + ' …'), bb, el('div', 'top', `가장 많은 프레임: ${FR[top]} ${c[top]}건`));
+        b.addEventListener('click', () => $('weeks').querySelector(`button[data-w="${w.id}"]`).click());
+      } else { b.disabled = true; b.style.opacity = .5; b.style.cursor = 'default'; }
+      $('events').append(b);
+    });
+  } else {
+    $('ev-note').textContent = `${WK[week].label}(${WK[week].range}) 사건 ${evs.length}개예요. 다룬 언론사가 많은 순서고, 막대는 그 사건 제목들의 메인 프레임 비율이에요.`;
+    evs.forEach((ev) => {
+      const c = count(ev.rows); const top = c.indexOf(Math.max(...c));
+      const b = el('button', 'ev'); b.type = 'button';
+      const t = el('div', 't'); t.append(el('div', null, ev.name), el('span', null, `${ev.outlets}곳 · ${ev.rows.length}건`));
+      const bb = el('div', 'bar'); bar(bb, c, ev.name);
+      b.append(t, el('div', 'k', ev.kw), bb, el('div', 'top', `가장 많은 프레임: ${FR[top]} ${c[top]}건`));
+      b.addEventListener('click', () => openEvent(ev));
+      $('events').append(b);
+    });
+  }
   renderAmb();
   if (openKey) openEvent(EVENTS.find((e) => e.key === openKey), false);
   applyFocus();

@@ -6,7 +6,7 @@ d['n'] = d.hid.str[3:].astype(int)
 # 1) 팀 공식 v3 라벨 (파일럿 주, 검증 30건 제외)
 l = pd.read_csv('/home/claude/jmhm/outputs/headline-framing/labels/labels_claude_v3.csv', encoding='utf-8-sig')
 v = set(pd.read_csv('/home/claude/jmhm/data/headline-framing/pilot/verify_ids.csv', encoding='utf-8-sig').id)
-l = l[~l.id.isin(v)].fillna('')
+l = l.fillna('')  # 검증 30건도 포함 (훈민 요청, 2026-11-28)
 v3 = {(r['언론사'], r['제목']): r for _, r in l.iterrows()}
 # 2) 이번에 붙인 라벨
 mine = {}; notes = []
@@ -31,8 +31,6 @@ def fixev(ev, h):
 rows = []
 for r in d.itertuples():
     base = dict(hid=r.hid, news_id=r.news_id, week=r.week, event=r.event, basefact=r.basefact, date=r.date, outlet=r.outlet, headline=r.headline)
-    if r.verify:
-        rows.append(base | dict(main='검증 중', main_ev='', sub='', sub_ev='', source='검증 중')); continue
     k = (r.outlet, r.headline)
     if r.week == 'W4' and k in v3:
         x = v3[k]
@@ -41,6 +39,18 @@ for r in d.itertuples():
     if m == 'X': continue
     rows.append(base | dict(main=CODE[m], main_ev=fixev(me, r.headline), sub=CODE.get(s, ''), sub_ev=fixev(se, r.headline), source='이번 silver'))
 out = pd.DataFrame(rows)
+out['v3_main'] = out['main']
+ov = {}
+for line in open('v4_overrides.txt', encoding='utf-8'):
+    p = (line.rstrip('\n').split('|') + [''] * 6)[:6]
+    if p[0]: ov[p[0]] = p[1:5]
+for i, r in out.iterrows():
+    if r.source == '검증 중': continue
+    if r.hid in ov:
+        m, me, s_, se = ov[r.hid]
+        out.at[i, 'main'] = CODE[m]; out.at[i, 'main_ev'] = fixev(me, r.headline)
+        out.at[i, 'sub'] = CODE.get(s_, ''); out.at[i, 'sub_ev'] = fixev(se, r.headline)
+    out.at[i, 'source'] = 'silver v4' + (' (팀 v3에서)' if r.source == '팀 v3' else '')
 # 검사
 bad = []
 for r in out.itertuples():
@@ -55,8 +65,7 @@ nv = out[out.source != '검증 중']
 print('서브 비율', f"{(nv['sub'] != '').mean():.1%}")
 print(nv['main'].value_counts().to_dict())
 out.to_pickle('labeled.pkl')
-nt = pd.DataFrame(notes, columns=['n', 'memo'])
-nt['hid'] = nt.n.map(dict(zip(d.n, d.hid)))
+nt = pd.DataFrame([l.rstrip('\n').split('|', 1) for l in open('v4_notes.txt', encoding='utf-8') if l.strip()], columns=['hid', 'memo'])
 nt.to_pickle('notes.pkl')
 # 사건별 10곳 미만 확인
 g = out.groupby(['week', 'event']).outlet.nunique()

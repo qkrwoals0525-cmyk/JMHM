@@ -6,7 +6,7 @@ importScripts("related.js"); // 네이버 검색으로 같은 사건 기사 찾�
 
 const FRAMES = ["사실 전달", "갈등", "원인·책임", "부정 결과·우려", "긍정 성과", "대응·조치", "기타"];
 // 프롬프트를 바꾸면 올린다 (캐시된 옛 결과를 쓰지 않도록)
-const PROMPT_VERSION = "p3";
+const PROMPT_VERSION = "p4"; // 코드북 v4·예시 v4로 바뀜 (옛 저장 결과 무효)
 const MAX_HEADLINES = 100; // 무료 한도와 응답 길이를 생각한 상한 (넘으면 패널에 안내)
 
 const PROVIDERS = {
