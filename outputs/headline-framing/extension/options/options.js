@@ -35,6 +35,8 @@ function refreshHints() {
 async function load() {
   const { settings } = await chrome.storage.local.get("settings");
   const s = settings || { provider: "gemini" };
+  $("naverId").value = s.naverId || "";
+  $("naverSecret").value = s.naverSecret || "";
   $("provider").value = s.provider || "gemini";
   $("apiKey").value = s.apiKey || "";
   $("baseUrl").value = s.baseUrl || "";
@@ -46,8 +48,38 @@ async function load() {
 
 async function save() {
   const { provider, apiKey, baseUrl, model, compareModel } = current();
-  await chrome.storage.local.set({ settings: { provider, apiKey, baseUrl, model, compareModel } });
+  await saveSettings({ provider, apiKey, baseUrl, model, compareModel });
   status("저장했습니다.", "ok");
+}
+
+// 다른 섹션에서 저장한 값은 남기고 합친다
+async function saveSettings(patch) {
+  const { settings } = await chrome.storage.local.get("settings");
+  await chrome.storage.local.set({ settings: { ...(settings || {}), ...patch } });
+}
+
+const naverStatus = (msg, cls = "") => { $("naverStatus").textContent = msg; $("naverStatus").className = cls; };
+
+async function saveNaver() {
+  await saveSettings({ naverId: $("naverId").value.trim(), naverSecret: $("naverSecret").value.trim() });
+  naverStatus("저장했습니다. 네이버 뉴스 탭을 새로고침(F5)하면 적용돼요.", "ok");
+}
+
+async function testNaver() {
+  const id = $("naverId").value.trim(), secret = $("naverSecret").value.trim();
+  if (!id || !secret) return naverStatus("Client ID와 Secret을 모두 넣어 주세요.", "err");
+  naverStatus("검색 테스트 중…");
+  try {
+    const res = await fetch("https://naverapihub.apigw.ntruss.com/search/v1/news?query=%EA%B2%BD%EC%A0%9C&display=3", {
+      headers: { "X-NCP-APIGW-API-KEY-ID": id, "X-NCP-APIGW-API-KEY": secret },
+    });
+    const text = await res.text();
+    if (!res.ok) throw new Error(`${res.status} ${text.slice(0, 200)}`);
+    const n = (JSON.parse(text).items || []).length;
+    naverStatus(`연결됨: 뉴스 ${n}건을 받았어요. "저장"을 눌러 주세요.`, "ok");
+  } catch (e) {
+    naverStatus(`실패: ${e.message}\n(401·403이면 키가 틀렸거나, API HUB Application에 "뉴스"가 선택되지 않은 경우예요)`, "err");
+  }
 }
 
 function authHeaders(c) {
@@ -134,4 +166,6 @@ $("save").addEventListener("click", save);
 $("listModels").addEventListener("click", listModels);
 $("test").addEventListener("click", test);
 $("clearCache").addEventListener("click", clearCache);
+$("saveNaver").addEventListener("click", saveNaver);
+$("testNaver").addEventListener("click", testNaver);
 load();

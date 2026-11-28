@@ -18,8 +18,9 @@
   .row { display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
   button { padding:7px 12px; border:1px solid var(--line); border-radius:6px; background:var(--panel); color:var(--fg); font:inherit; cursor:pointer; }
   button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
-  #status { margin-top:10px; font-size:13px; min-height:1.4em; white-space:pre-wrap; }
-  #status.ok { color:var(--good); } #status.err { color:var(--bad); }
+  #status, #naverStatus { margin-top:10px; font-size:13px; min-height:1.4em; white-space:pre-wrap; }
+  .ok { color:var(--good); } .err { color:var(--bad); }
+  a { color:var(--accent); }
   code { font-size:12px; }
 </style>
 </head>
@@ -59,6 +60,23 @@
       <button id="test">연결 테스트</button>
     </div>
     <div id="status"></div>
+  </section>
+
+  <section>
+    <strong>네이버 검색 키 — NAVER API HUB (선택)</strong>
+    <div class="hint">네이버는 섹션 위쪽 "헤드라인 뉴스"에만 사건 묶음을 붙여요. 아래 일반 기사도 "다른 언론사와 비교"를 하려면,
+      <a href="https://console.ncloud.com" target="_blank" rel="noopener">네이버 클라우드 콘솔</a> → NAVER API HUB → Application 등록에서
+      <b>뉴스</b>를 고른 뒤 [인증 정보]의 키를 넣으세요. 현재 한시적 무료(하루 25,000회)이고 키는 이 브라우저에만 저장됩니다.
+      (옛 developers.naver.com 검색 키는 신규 발급이 끝났어요)</div>
+    <label for="naverId">Client ID</label>
+    <input id="naverId" autocomplete="off">
+    <label for="naverSecret">Client Secret</label>
+    <input id="naverSecret" type="password" autocomplete="off">
+    <div class="row">
+      <button class="primary" id="saveNaver">저장</button>
+      <button id="testNaver">검색 테스트</button>
+    </div>
+    <div id="naverStatus"></div>
   </section>
 
   <section>

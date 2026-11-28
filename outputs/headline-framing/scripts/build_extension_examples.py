@@ -9,7 +9,12 @@
 - 검증용 30건(verify_ids.csv)은 뺀다 — 나중에 확장 정확도를 잴 때 쓰도록
 - 기본 사실은 basefacts.csv (D-002)
 
-라벨 파일이 더 생기면(예: 4주치) --labels 로 추가한다. 추가 파일은 compare.csv 일치 필터 없이 그대로 쓴다.
+훈민 4주치 silver 라벨(silver_4w/)도 기본으로 넣는다 (--no-silver 로 끔)
+- `라벨 출처` = `이번 silver` 만 쓴다. `팀 v3`는 위 파일럿 라벨과 같은 제목이고, `검증 중`은 검증 30건이라 뺀다
+- ambiguous_4w.csv 에 오른 애매한 제목은 뺀다
+- 기본 사실은 events_4w.csv (event_id 기준)
+
+라벨 파일이 더 생기면 --labels 로 추가한다. 추가 파일은 compare.csv 일치 필터 없이 그대로 쓴다.
 
     python outputs/headline-framing/scripts/build_extension_examples.py
     python outputs/headline-framing/scripts/build_extension_examples.py --labels outputs/headline-framing/labels/labels_4weeks_v3.csv
@@ -29,6 +34,9 @@ BASEFACTS = REPO / "data" / "headline-framing" / "pilot" / "basefacts.csv"
 VERIFY = REPO / "data" / "headline-framing" / "pilot" / "verify_ids.csv"
 CODEBOOK = HF / "docs" / "codebook.md"
 OUT = HF / "extension" / "prompt" / "examples.json"
+SILVER = HF / "silver_4w" / "labels_silver_4w.csv"
+SILVER_EVENTS = HF / "silver_4w" / "events_4w.csv"
+SILVER_AMBIG = HF / "silver_4w" / "ambiguous_4w.csv"
 FRAMES = ["사실 전달", "갈등", "원인·책임", "부정 결과·우려", "긍정 성과", "대응·조치", "기타"]
 
 
@@ -54,6 +62,7 @@ def to_example(row, facts):
 
 def main() -> int:
     ap = argparse.ArgumentParser()
+    ap.add_argument("--no-silver", action="store_true", help="4주치 silver 라벨을 넣지 않음")
     ap.add_argument("--labels", nargs="*", default=[], help="추가 라벨 CSV (열: 제목, 사건, 메인 프레임, 메인 근거, 서브 프레임, 서브 근거)")
     args = ap.parse_args()
 
@@ -73,6 +82,24 @@ def main() -> int:
         if ex: examples.append(ex)
         else: skipped["형식"] += 1
 
+    silver_n = 0
+    if not args.no_silver and SILVER.exists():
+        ev_facts = {r["event_id"].strip(): r["기본 사실"].strip() for r in read(SILVER_EVENTS)}
+        ambig = {r["hid"].strip() for r in read(SILVER_AMBIG)} if SILVER_AMBIG.exists() else set()
+        for r in read(SILVER):
+            if r["라벨 출처"].strip() != "이번 silver":
+                skipped["silver 팀 v3·검증 중"] = skipped.get("silver 팀 v3·검증 중", 0) + 1; continue
+            if r["hid"].strip() in ambig:
+                skipped["silver 애매"] = skipped.get("silver 애매", 0) + 1; continue
+            row = {"제목": r["headline"], "사건": r["event_id"], "메인 프레임": r["메인 프레임"], "메인 근거": r["메인 근거"],
+                   "서브 프레임": r["서브 프레임"], "서브 근거": r["서브 근거"]}
+            ex = to_example(row, ev_facts)
+            if ex and ex["b"]:
+                examples.append(ex); silver_n += 1
+            else:
+                skipped["형식"] += 1
+        print(f"4주치 silver: {silver_n}건")
+
     for extra in args.labels:
         n = 0
         for r in read(extra):
@@ -89,7 +116,8 @@ def main() -> int:
     m = re.search(r"^#.*\((v\d+)\)", CODEBOOK.read_text(encoding="utf-8"), re.M)
     out = {
         "codebook": m.group(1) if m else "v?",
-        "source": "labels_claude_v3.csv (v1과 메인 일치, 확인 질문·검증 30건 제외)" + (" + " + ", ".join(Path(x).name for x in args.labels) if args.labels else ""),
+        "source": "labels_claude_v3.csv (v1과 메인 일치, 확인 질문·검증 30건 제외)"
+                  + (f" + silver_4w {silver_n}건 (이번 silver, 애매 제외)" if silver_n else "") + (" + " + ", ".join(Path(x).name for x in args.labels) if args.labels else ""),
         "count": len(uniq),
         "examples": uniq,
     }

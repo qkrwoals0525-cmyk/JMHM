@@ -95,12 +95,16 @@
     }
   }
 
+  const askP = (msg) => new Promise((resolve, reject) =>
+    ask(msg, resolve, (m, withSettings) => reject(Object.assign(new Error(m), { withSettings }))));
+
   // ───────── 사건 비교 (패널) ─────────
   let requestSeq = 0; // 나중에 보낸 요청만 화면에 반영 (범위를 바꿔 다시 누른 경우)
 
   // scope "pilot"(기본): 주요 12곳 기사만 LLM에 보낸다. "all": 묶음 전체
   function analyze(cluster, allHeadlines, { scope = "pilot", force = false, onDone } = {}) {
-    const headlines = scope === "pilot" ? allHeadlines.filter((h) => h.pilotPress) : allHeadlines;
+    // 누른 기사(targetId)는 12곳이 아니어도 늘 포함
+    const headlines = scope === "pilot" ? allHeadlines.filter((h) => h.pilotPress || h.id === cluster.targetId) : allHeadlines;
     const opts = { scope, total: allHeadlines.length, onScope: (next) => analyze(cluster, allHeadlines, { scope: next, onDone }) };
     HFPanel.open(cluster, headlines, () => analyze(cluster, allHeadlines, { scope, force: true, onDone }), opts);
     if (!headlines.length) return HFPanel.showEmpty();
@@ -127,6 +131,22 @@
     }
   }
 
+  // 네이버 묶음이 없는 기사: 네이버 검색으로 같은 사건 기사를 찾아 비교 (확장이 추정한 묶음)
+  async function compareRelated(h, getRelated) {
+    const cluster = { clusterId: "r_" + h.id, title: h.title, source: "search", targetId: h.id };
+    // 검색 결과가 바뀌면 분석도 새로 하도록 기사 목록이 캐시 키에 들어간다 (service-worker)
+    HFPanel.open(cluster, [], null);
+    try {
+      const r = await getRelated();
+      if (r.reason === "nokey") throw Object.assign(new Error("이 기사는 네이버가 사건 묶음을 붙이지 않았어요. 같은 사건 기사를 찾으려면 설정에서 네이버 검색 키(무료)를 넣어 주세요."), { withSettings: true });
+      if (r.headlines.length < 2) throw new Error(`네이버 검색("${r.query || ""}")에서 같은 사건으로 보이는 다른 기사를 찾지 못했어요.`);
+      cluster.search = { query: r.query, searched: r.searched, recent: r.recent, found: r.headlines.length - 1 };
+      analyze(cluster, r.headlines);
+    } catch (e) {
+      HFPanel.showError(String(e.message || e), !!e.withSettings);
+    }
+  }
+
   // ───────── 기사 하나 분석 (제목 아래 상자) ─────────
   function boxFor(li) {
     let box = li.querySelector(".hf-box");
@@ -140,7 +160,7 @@
   }
 
   // getContext(): 같은 사건의 다른 기사 목록을 돌려준다 (없으면 [])
-  async function analyzeOne(h, { getContext, compare, force = false }) {
+  async function analyzeOne(h, { getContext, compare, needKey, force = false }) {
     const li = h.element;
     const box = boxFor(li);
     const started = Date.now();
@@ -162,14 +182,14 @@
     paint();
 
     ask({ type: "analyzeHeadline", cluster: h.cluster || null, target, context, force },
-      (r) => { clearInterval(t); renderBox(box, h, r, others, { getContext, compare }); },
+      (r) => { clearInterval(t); renderBox(box, h, r, others, { getContext, compare, needKey }); },
       (m, withSettings) => {
         clearInterval(t);
         box.innerHTML = `<div class="hf-row"><span class="hf-warn">${esc(m).replace(/\n/g, "<br>")}</span><span class="hf-sp"></span><button class="hf-x" title="닫기">×</button></div>
           <div class="hf-row">${withSettings ? '<button class="hf-act" data-a="opts">설정 열기</button>' : ""}<button class="hf-act" data-a="retry">다시 시도</button></div>`;
         box.querySelector(".hf-x").onclick = () => box.remove();
         const o = box.querySelector('[data-a="opts"]'); if (o) o.onclick = () => chrome.runtime.sendMessage({ type: "openOptions" });
-        box.querySelector('[data-a="retry"]').onclick = () => analyzeOne(h, { getContext, compare, force: true });
+        box.querySelector('[data-a="retry"]').onclick = () => analyzeOne(h, { getContext, compare, needKey, force: true });
       });
   }
 
@@ -184,13 +204,16 @@
     const warn = l && l.warnings && l.warnings.length ? `<div class="hf-warn">⚠ ${esc(l.warnings.join(", "))}</div>` : "";
     const facts = `<div class="hf-muted">기본 사실(추정${r.contextCount ? `, 같은 사건 ${r.contextCount}건 참고` : ", 다른 기사 없음"}): ${esc(r.basefacts || "-")}</div>`;
     const cmp = ctx.compare && others.length > 1
-      ? `<button class="hf-act" data-a="cmp">다른 언론사와 비교${pilotN ? ` (주요 12곳 ${pilotN}건 더)` : ""}</button>` : "";
+      ? `<button class="hf-act" data-a="cmp">다른 언론사와 비교${pilotN ? ` (주요 12곳 ${pilotN}건 더)` : ""}</button>`
+      : ctx.needKey && ctx.needKey()
+        ? `<button class="hf-act" data-a="key" title="네이버가 사건 묶음을 붙이지 않은 기사라, 같은 사건 기사를 찾으려면 네이버 검색 키가 필요해요">다른 언론사와 비교 (검색 키 필요)</button>` : "";
     box.innerHTML = `<div class="hf-row">${main}<span class="hf-sp"></span><button class="hf-x" title="닫기">×</button></div>
       ${sub}${left}${facts}${warn}
       <div class="hf-row">${cmp}<button class="hf-act" data-a="redo" title="저장된 결과 대신 새로 분석">다시 분석</button><span class="hf-muted">${esc(r.model)}${r.exampleCount ? ` · 팀 예시 ${r.exampleCount}건 참고` : ""}${r.cached ? " · 저장된 결과" : ""} · 참고용</span></div>`;
     box.querySelector(".hf-x").onclick = () => box.remove();
     box.querySelector('[data-a="redo"]').onclick = () => analyzeOne(h, { ...ctx, force: true });
     const c = box.querySelector('[data-a="cmp"]'); if (c) c.onclick = ctx.compare;
+    const k = box.querySelector('[data-a="key"]'); if (k) k.onclick = () => chrome.runtime.sendMessage({ type: "openOptions" });
   }
 
   // ───────── 화면별 버튼 ─────────
@@ -199,6 +222,17 @@
   }
 
   // 섹션 화면: 기사마다 "프레임 분석"
+  function learnPress(hs) {
+    const pairs = [...new Map(hs.map((h) => [h.id.split("_")[0], h.press])).entries()].filter(([o, p]) => /^\d+$/.test(o) && p);
+    if (pairs.length && chrome.runtime && chrome.runtime.id) try { chrome.runtime.sendMessage({ type: "learnPress", pairs }); } catch (_) {}
+  }
+
+  let pressLearned = 0;
+  function learnPressOnce() {
+    const hs = HFNaver.parseHeadlines(document);
+    if (hs.length > pressLearned) { pressLearned = hs.length; learnPress(hs); }
+  }
+
   function decorateSection() {
     // 같은 기사가 숨김 카드(is_blind)로 한 번 더 있을 수 있어서 중복 제거 없이 카드마다 붙인다
     for (const li of document.querySelectorAll(HFNaver.SELECTORS.item)) {
@@ -208,17 +242,36 @@
       if (!h || !slot) continue;
       li.dataset.hfDone = "1";
       const fallback = h.clusterId ? { clusterId: h.clusterId, title: "", count: h.clusterSize } : null;
-      let ctxCache = null;
-      const getContext = async () => {
-        if (!h.clusterHref) return [];
-        if (!ctxCache) ctxCache = fetchCluster(h.clusterHref, 1).then((r) => { if (r.cluster) Object.assign(fallback, r.cluster); return r.headlines; });
-        return ctxCache;
-      };
       h.cluster = fallback;
-      slot.appendChild(makeButton("프레임 분석", () => analyzeOne(h, {
-        getContext,
-        compare: h.clusterHref ? () => compareCluster({ ...fallback, title: fallback.title || h.title }, h.clusterHref) : null,
-      }), "이 기사 제목의 프레임을 분석해요"));
+      if (h.clusterHref) {
+        // 네이버 사건 묶음이 있는 기사 (헤드라인 뉴스)
+        let ctxCache = null;
+        const getContext = async () => {
+          if (!ctxCache) ctxCache = fetchCluster(h.clusterHref, 1).then((r) => { if (r.cluster) Object.assign(fallback, r.cluster); return r.headlines; });
+          return ctxCache;
+        };
+        slot.appendChild(makeButton("프레임 분석", () => analyzeOne(h, {
+          getContext,
+          compare: () => compareCluster({ ...fallback, title: fallback.title || h.title }, h.clusterHref),
+        }), "이 기사 제목의 프레임을 분석해요"));
+      } else {
+        // 묶음이 없는 일반 기사: 네이버 검색으로 같은 사건 기사를 찾는다 (키가 있을 때)
+        let relCache = null, noKey = false;
+        const getRelated = () => {
+          if (!relCache) {
+            relCache = askP({ type: "findRelated", target: { id: h.id, title: h.title, press: h.press, pilotPress: h.pilotPress, url: h.url } })
+              .then((r) => { noKey = r.reason === "nokey"; return r; });
+            relCache.catch(() => { relCache = null; }); // 실패하면 다음에 다시 시도
+          }
+          return relCache;
+        };
+        const getContext = async () => (await getRelated()).headlines;
+        slot.appendChild(makeButton("프레임 분석", () => analyzeOne(h, {
+          getContext,
+          compare: () => compareRelated(h, getRelated),
+          needKey: () => noKey,
+        }), "이 기사 제목의 프레임을 분석해요"));
+      }
     }
   }
 
@@ -262,6 +315,7 @@
       const cluster = parseClusterPage();
       if (cluster) decorateClusterPage(cluster);
       else decorateSection();
+      learnPressOnce();
     } catch (e) {
       console.warn(TAG, "화면 읽기 실패 (네이버 화면 구조가 바뀌었을 수 있음)", e);
     }

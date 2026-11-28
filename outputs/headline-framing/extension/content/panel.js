@@ -155,6 +155,8 @@
     const notes = [
       `${esc(result.model)} 판단 · 코드북 ${esc(result.codebookVersion)}${result.exampleCount ? ` · 팀 라벨 예시 ${result.exampleCount}건 참고` : ""} · ${result.cached ? "저장된 결과" : "방금 분석"}`,
       "참고용 자동 분류입니다. 사람 라벨과 일치도는 아직 검증 전이에요.",
+      state.cluster && state.cluster.source === "search" ? "이 기사는 네이버 사건 묶음이 없어서, 확장이 네이버 검색으로 같은 사건 기사를 찾았어요 (제목 유사도). 다른 사건이 섞이거나 빠질 수 있어요." : "",
+      state.cluster && state.cluster.search ? `검색어 “${esc(state.cluster.search.query)}” · 검색 ${state.cluster.search.searched}건 → 최근 3일 ${state.cluster.search.recent}건 → 같은 사건 ${state.cluster.search.found}건` : "",
       result.truncated ? `기사가 많아 ${result.truncated}건은 분석하지 않았어요.` : "",
       result.problems && result.problems.length ? `확인 필요: ${esc(result.problems.join(", "))}` : "",
     ].filter(Boolean).map((t) => `<div>${t}</div>`).join("");

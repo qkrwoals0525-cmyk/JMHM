@@ -2,6 +2,8 @@
 // LLM은 OpenAI 호환 주소면 무엇이든 쓴다 (Gemini 무료 티어, Ollama 로컬 등).
 // 라벨링 규칙은 prompt/codebook.md (docs/codebook.md 복사본, D-003)만 쓴다.
 
+importScripts("related.js"); // 네이버 검색으로 같은 사건 기사 찾기
+
 const FRAMES = ["사실 전달", "갈등", "원인·책임", "부정 결과·우려", "긍정 성과", "대응·조치", "기타"];
 // 프롬프트를 바꾸면 올린다 (캐시된 옛 결과를 쓰지 않도록)
 const PROMPT_VERSION = "p3";
@@ -17,7 +19,7 @@ const PROVIDERS = {
 
 async function getSettings() {
   const { settings } = await chrome.storage.local.get("settings");
-  const s = { provider: "gemini", apiKey: "", baseUrl: "", model: "", compareModel: "", ...(settings || {}) };
+  const s = { provider: "gemini", apiKey: "", baseUrl: "", model: "", compareModel: "", naverId: "", naverSecret: "", ...(settings || {}) };
   const d = PROVIDERS[s.provider] || PROVIDERS.custom;
   const model = s.model || d.model;
   // 비교용 모델을 비우면 그 LLM의 기본 비교 모델, 그것도 없으면 위 모델을 그대로 쓴다
@@ -47,7 +49,13 @@ async function getExamples() {
     try {
       const data = await (await fetch(chrome.runtime.getURL("prompt/examples.json"))).json();
       const list = (data.examples || []).map((e) => ({ ...e, grams: bigrams(e.t) }));
-      examplesCache = { list, count: list.length, version: `${data.codebook || "v?"}-${list.length}` };
+      // 흔한 글자 묶음("대통", "통령", "나왔")은 덜, 드문 묶음("착공", "개각")은 더 치도록 IDF
+      const df = new Map();
+      for (const e of list) for (const g of e.grams) df.set(g, (df.get(g) || 0) + 1);
+      const idf = new Map();
+      for (const [g, n] of df) idf.set(g, Math.log((1 + list.length) / (1 + n)) + 1);
+      examplesCache = { list, idf, count: list.length, version: `${data.codebook || "v?"}-${list.length}` };
+      for (const e of list) e.norm = gramNorm(e.grams, idf);
     } catch (e) {
       console.warn("examples.json 을 읽지 못해 예시 없이 분석합니다", e);
       examplesCache = { list: [], count: 0, version: "none" };
@@ -65,21 +73,29 @@ function bigrams(text) {
   return set;
 }
 
-function similarity(a, b) {
+// IDF 가중 코사인 (idf가 없으면 모든 묶음 가중치 1)
+const gw = (g, idf) => (idf && idf.get(g)) || (idf ? Math.log(1 + (idf.size || 1)) + 1 : 1); // 예시에 없던 묶음은 가장 드문 것으로
+function gramNorm(set, idf) {
+  let s = 0;
+  for (const g of set) { const w = gw(g, idf); s += w * w; }
+  return Math.sqrt(s);
+}
+function similarity(a, b, idf, na, nb) {
   if (!a.size || !b.size) return 0;
   let n = 0;
-  for (const g of a) if (b.has(g)) n++;
-  return n / Math.sqrt(a.size * b.size);
+  for (const g of a) if (b.has(g)) { const w = gw(g, idf); n += w * w; }
+  return n / ((na || gramNorm(a, idf)) * (nb || gramNorm(b, idf)));
 }
 
 // 분석할 제목들과 비슷한 예시 + 빠진 프레임마다 가장 비슷한 예시 1개 (사실 전달로만 몰리지 않게)
 function pickExamples(examples, titles) {
   if (!examples.list.length) return [];
-  const targets = titles.map(bigrams);
+  const idf = examples.idf;
+  const targets = titles.map(bigrams).map((g) => ({ g, n: gramNorm(g, idf) }));
   const own = new Set(titles);
   const scored = examples.list
     .filter((e) => !own.has(e.t))
-    .map((e) => ({ e, score: Math.max(...targets.map((t) => similarity(t, e.grams))) }))
+    .map((e) => ({ e, score: Math.max(...targets.map((t) => similarity(t.g, e.grams, idf, t.n, e.norm))) }))
     .sort((a, b) => b.score - a.score);
   // 한 사건(같은 기본 사실)의 예시가 몰리지 않게 사건당 2건까지,
   // 팀 라벨의 절반이 사실 전달이라 비슷한 예시가 사실 전달로만 채워지지 않게 3건까지
@@ -356,6 +372,17 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       (err) => sendResponse({ ok: false, error: String(err && err.message ? err.message : err) })
     );
     return true; // 비동기 응답
+  }
+  if (msg && msg.type === "findRelated") {
+    findRelated(msg).then(
+      (result) => sendResponse({ ok: true, result }),
+      (err) => sendResponse({ ok: false, error: String(err && err.message ? err.message : err) })
+    );
+    return true;
+  }
+  if (msg && msg.type === "learnPress") {
+    learnPress(msg.pairs);
+    return false;
   }
   if (msg && msg.type === "openOptions") {
     chrome.runtime.openOptionsPage();
