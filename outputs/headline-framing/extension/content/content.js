@@ -102,14 +102,24 @@
   let requestSeq = 0; // 나중에 보낸 요청만 화면에 반영 (범위를 바꿔 다시 누른 경우)
 
   // scope "pilot"(기본): 주요 12곳 기사만 LLM에 보낸다. "all": 묶음 전체
-  function analyze(cluster, allHeadlines, { scope = "pilot", force = false, onDone } = {}) {
+  // 패널 모델 선택에 쓸 목록 (설정의 모델 + 불러온 목록). 패널을 열 때마다 새로 받아 둔다
+  let modelChoices = { models: [], compare: "" };
+  const refreshModels = () => ask({ type: "listModels" }, (r) => { modelChoices = r; }, () => {});
+
+  function analyze(cluster, allHeadlines, { scope = "pilot", force = false, onDone, model } = {}) {
+    refreshModels();
     // 누른 기사(targetId)는 12곳이 아니어도 늘 포함
     const headlines = scope === "pilot" ? allHeadlines.filter((h) => h.pilotPress || h.id === cluster.targetId) : allHeadlines;
-    const opts = { scope, total: allHeadlines.length, onScope: (next) => analyze(cluster, allHeadlines, { scope: next, onDone }) };
-    HFPanel.open(cluster, headlines, () => analyze(cluster, allHeadlines, { scope, force: true, onDone }), opts);
+    const opts = {
+      scope, total: allHeadlines.length,
+      onScope: (next) => analyze(cluster, allHeadlines, { scope: next, onDone, model }),
+      models: modelChoices.models, model: model || modelChoices.compare,
+      onModel: (m) => analyze(cluster, allHeadlines, { scope, onDone, model: m }),
+    };
+    HFPanel.open(cluster, headlines, () => analyze(cluster, allHeadlines, { scope, force: true, onDone, model }), opts);
     if (!headlines.length) return HFPanel.showEmpty();
     const mine = ++requestSeq;
-    ask({ type: "analyzeCluster", cluster, headlines, force },
+    ask({ type: "analyzeCluster", cluster, headlines, force, model },
       (result) => {
         if (mine !== requestSeq) return;
         console.debug(TAG, cluster.clusterId, result);
@@ -321,6 +331,7 @@
     }
   }
 
+  refreshModels();
   run();
   // "더보기"·지연 로딩으로 기사가 추가되면 버튼을 다시 붙인다 (0.5초 묶어서)
   let timer = null;

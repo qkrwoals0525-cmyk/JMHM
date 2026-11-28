@@ -95,7 +95,10 @@ async function listModels() {
     const data = await res.json();
     const names = (data.data || []).map((m) => String(m.id).replace(/^models\//, "")).sort();
     $("models").replaceChildren(...names.map((n) => Object.assign(document.createElement("option"), { value: n })));
-    status(`${names.length}개 모델. 모델 칸을 누르면 고를 수 있어요.\n${names.slice(0, 15).join(", ")}${names.length > 15 ? " …" : ""}`, "ok");
+    // 글 생성용 모델만 패널의 모델 선택에 쓰도록 저장 (임베딩·이미지·음성 모델 제외)
+    const textModels = names.filter((n) => !/embed|imagen|veo|tts|aqa|audio|image|live|robotics/i.test(n));
+    await chrome.storage.local.set({ modelList: { provider: c.provider, names: textModels } });
+    status(`${names.length}개 모델. 모델 칸을 누르면 고를 수 있어요. 비교 패널의 모델 선택에도 나와요.\n${names.slice(0, 15).join(", ")}${names.length > 15 ? " …" : ""}`, "ok");
   } catch (e) {
     status(`불러오기 실패: ${e.message}`, "err");
   }

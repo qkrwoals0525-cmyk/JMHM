@@ -290,9 +290,9 @@ async function hashKey(parts) {
   return Array.from(new Uint8Array(buf)).slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-async function analyzeCluster({ cluster, headlines, force }) {
+async function analyzeCluster({ cluster, headlines, force, model }) {
   const base = await getSettings();
-  const settings = { ...base, model: base.compareModel }; // 비교는 비교용 모델
+  const settings = { ...base, model: model || base.compareModel }; // 비교는 비교용 모델 (패널에서 고르면 그 모델)
   const codebook = await getCodebook();
   const used = headlines.slice(0, MAX_HEADLINES).map((h, i) => ({ ...h, key: `h${i + 1}` }));
   const ids = used.map((h) => h.id).sort();
@@ -326,8 +326,9 @@ async function analyzeCluster({ cluster, headlines, force }) {
 
 const MAX_CONTEXT = 30; // 기본 사실 참고용 제목 수 (입력은 빨리 읽으므로 조금 넉넉히)
 
-async function analyzeHeadline({ cluster, target, context, force }) {
-  const settings = await getSettings();
+async function analyzeHeadline({ cluster, target, context, force, model }) {
+  const base = await getSettings();
+  const settings = model ? { ...base, model } : base;
   const codebook = await getCodebook();
   const ctx = [...new Set((context || []).filter((t) => t && t !== target.title))].slice(0, MAX_CONTEXT);
   const examples = await getExamples();
@@ -358,6 +359,16 @@ async function analyzeHeadline({ cluster, target, context, force }) {
   return { ...result, cached: false };
 }
 
+// 패널에서 고를 수 있는 모델: 설정의 두 모델 + 그 LLM의 기본 모델 + 설정 화면에서 "모델 목록 불러오기"로 받은 목록
+async function listModelChoices() {
+  const s = await getSettings();
+  const d = PROVIDERS[s.provider] || PROVIDERS.custom;
+  const { modelList } = await chrome.storage.local.get("modelList");
+  const fromList = (modelList && modelList.provider === s.provider ? modelList.names : []) || [];
+  const names = [s.model, s.compareModel, d.model, d.compareModel, ...fromList].filter(Boolean);
+  return { single: s.model, compare: s.compareModel, models: [...new Set(names)] };
+}
+
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (msg && msg.type === "analyzeHeadline") {
     analyzeHeadline(msg).then(
@@ -372,6 +383,10 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       (err) => sendResponse({ ok: false, error: String(err && err.message ? err.message : err) })
     );
     return true; // 비동기 응답
+  }
+  if (msg && msg.type === "listModels") {
+    listModelChoices().then((result) => sendResponse({ ok: true, result }), (err) => sendResponse({ ok: false, error: String(err) }));
+    return true;
   }
   if (msg && msg.type === "findRelated") {
     findRelated(msg).then(

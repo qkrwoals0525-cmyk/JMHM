@@ -43,6 +43,7 @@
   .controls { display:flex; gap:6px; align-items:center; margin-bottom:8px; }
   .controls .on { background:var(--fg); color:var(--bg); border-color:var(--fg); }
   .controls .sp { flex:1; }
+  .model { font:inherit; font-size:12px; padding:5px 6px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--fg); max-width:190px; cursor:pointer; }
   h3 { font-size:13px; margin:16px 0 6px; display:flex; align-items:center; gap:6px; }
   h3 .n { color:var(--muted); font-weight:400; }
   ul { list-style:none; margin:0; padding:0; }
@@ -163,18 +164,19 @@
 
     const fact = all.get("사실 전달"), analyzed = headlines.length - all.get(NONE);
     const alert = analyzed >= 10 && fact / analyzed >= 0.9
-      ? `<div class="alert">⚠ ${analyzed}건 중 ${fact}건이 사실 전달이에요. 모델이 판단을 건너뛰었을 수 있어요. 설정에서 더 큰 모델로 바꾸고 "다시 분석"을 눌러 보세요.</div>` : "";
+      ? `<div class="alert">⚠ ${analyzed}건 중 ${fact}건이 사실 전달이에요. 모델이 판단을 건너뛰었을 수 있어요. 아래 모델 선택에서 더 큰 모델로 바꿔 보세요.</div>` : "";
     shell(`${alert}<div class="facts"><b>기본 사실 (LLM 추정)</b>${esc(result.basefacts || "-")}${result.policyEvent ? '<span class="tag">대책 발표 사건</span>' : ""}</div>
       <div class="dist">${scope === "pilot" ? barHtml("★ 주요 12곳", headlines, labels) : barHtml("전체 언론사", headlines, labels) + (pilotRows.length ? barHtml("★ 주요 12곳", pilotRows, labels) : "")}</div>
       <div class="legend">${legend}</div>
       <div class="controls">${scope === "pilot"
         ? (total > headlines.length ? `<button data-act="scope-all" title="다른 언론사까지 분석해서 시간이 더 걸려요">전체 ${total}건 분석</button>` : "")
-        : `<button data-f="all" class="${filter === "all" ? "on" : ""}">전체</button><button data-f="pilot" class="${filter === "pilot" ? "on" : ""}">★ 12곳만</button>`}<span class="sp"></span><button data-act="redo">다시 분석</button></div>
+        : `<button data-f="all" class="${filter === "all" ? "on" : ""}">전체</button><button data-f="pilot" class="${filter === "pilot" ? "on" : ""}">★ 12곳만</button>`}<span class="sp"></span>${modelSelect(result.model)}<button data-act="redo">다시 분석</button></div>
       ${list || '<div class="center">해당하는 기사가 없어요.</div>'}
       <div class="note">${notes}</div>`);
 
     root.querySelectorAll("[data-f]").forEach((b) => (b.onclick = () => { state.filter = b.dataset.f; render(); }));
     root.querySelector("[data-act=redo]").onclick = () => state.onRedo && state.onRedo();
+    bindModel();
     const sa = root.querySelector("[data-act=scope-all]"); if (sa) sa.onclick = () => state.onScope && state.onScope("all");
     bindJumps();
     bindTips();
@@ -222,7 +224,8 @@
   function open(cluster, headlines, onRedo, opts = {}) {
     ensureHost();
     stopLoading();
-    state = { cluster, headlines, result: null, filter: "all", onRedo, scope: opts.scope || "all", total: opts.total || 0, onScope: opts.onScope };
+    state = { cluster, headlines, result: null, filter: "all", onRedo, scope: opts.scope || "all", total: opts.total || 0, onScope: opts.onScope,
+      models: opts.models || [], model: opts.model || "", onModel: opts.onModel };
     const step = headlines.length ? `프레임을 분석하는 중… 기사 ${headlines.length}건` : "같은 사건 기사를 불러오는 중…";
     const hint = headlines.length ? " · 보통 10~30초" : "";
     shell(`<div class="loading" role="status" aria-live="polite"><span class="spin"></span><span class="msg">${step}${hint}</span></div><div aria-hidden="true">${skeleton()}</div>`);
@@ -234,15 +237,29 @@
     }, 1000);
   }
 
+  // 모델 선택: 고르면 그 모델로 바로 다시 분석 (설정은 바꾸지 않음, 모델마다 결과는 따로 저장)
+  function modelSelect(current) {
+    if (!state.onModel) return "";
+    const names = [...new Set([current, ...state.models].filter(Boolean))];
+    if (names.length < 2) return "";
+    return `<select class="model" data-act="model" title="고르면 이 모델로 다시 분석해요 (설정은 그대로)" aria-label="분석 모델">${names
+      .map((n) => `<option value="${esc(n)}"${n === current ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>`;
+  }
+  function bindModel() {
+    const sel = root.querySelector("[data-act=model]");
+    if (sel) sel.onchange = () => state.onModel && state.onModel(sel.value);
+  }
+
   function showResult(result) { if (!state) return; stopLoading(); state.result = result; render(); }
 
   function showError(msg, withSettings) {
     if (!state) return;
     stopLoading();
     shell(`<div class="center"><div class="err">${esc(msg)}</div><div style="margin-top:12px;display:flex;gap:6px;justify-content:center">
-      ${withSettings ? '<button data-act="opts">설정 열기</button>' : ""}<button data-act="redo">다시 시도</button></div></div>`);
+      ${withSettings ? '<button data-act="opts">설정 열기</button>' : ""}${modelSelect(state.model)}<button data-act="redo">다시 시도</button></div></div>`);
     const o = root.querySelector("[data-act=opts]"); if (o) o.onclick = () => chrome.runtime.sendMessage({ type: "openOptions" });
     root.querySelector("[data-act=redo]").onclick = () => state.onRedo && state.onRedo();
+    bindModel();
   }
 
   // 묶음에 주요 12곳 기사가 하나도 없을 때
