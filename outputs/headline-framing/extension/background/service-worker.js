@@ -209,8 +209,46 @@ function extractJson(text) {
   const cleaned = text.replace(/^\s*```(?:json)?/i, "").replace(/```\s*$/, "").trim();
   try { return JSON.parse(cleaned); } catch (_) {}
   const a = cleaned.indexOf("{"), b = cleaned.lastIndexOf("}");
-  if (a >= 0 && b > a) return JSON.parse(cleaned.slice(a, b + 1));
-  throw new Error("LLM 응답에서 JSON을 찾지 못했습니다");
+  if (a >= 0 && b > a) { try { return JSON.parse(cleaned.slice(a, b + 1)); } catch (_) {} }
+  // 문법이 깨진 응답 (제목 속 따옴표를 이스케이프하지 않음, 중간에 끊김 등) → 항목 이름을 기준으로 값을 하나씩 살린다
+  const salvaged = salvageJson(cleaned);
+  if (salvaged.labels.length) return salvaged;
+  throw new Error("LLM 응답의 형식이 깨져 읽지 못했습니다. \"다시 시도\"를 누르거나 다른 모델로 바꿔 보세요.");
+}
+
+// 응답 형식의 키 이름이 정해져 있으니, 다음 키가 나오기 직전까지를 값으로 본다
+const LABEL_KEYS = ["id", "leftover", "main", "main_evidence", "sub", "sub_evidence"];
+function salvageJson(text) {
+  const next = `(?=\\s*,\\s*"(?:${LABEL_KEYS.join("|")}|basefacts|policy_event|labels)"\\s*:|\\s*\\}|\\s*$)`;
+  const str = (src, key) => {
+    const m = new RegExp(`"${key}"\\s*:\\s*"([\\s\\S]*?)"${next}`).exec(src);
+    return m ? m[1].replace(/\\"/g, '"').replace(/\\n/g, " ").trim() : undefined;
+  };
+  const head = text.split(/"labels"\s*:/)[0];
+  const labels = [];
+  // 항목마다 {"id": ... } 로 시작하므로 그 위치로 자른다
+  const parts = text.split(/\{\s*(?="id"\s*:)/).slice(1);
+  for (const part of parts) {
+    const item = {};
+    for (const k of LABEL_KEYS) { const v = str(part, k); if (v !== undefined) item[k] = v; }
+    if (item.id && item.main) labels.push(item);
+  }
+  return {
+    basefacts: str(head, "basefacts") || "",
+    policy_event: /"policy_event"\s*:\s*true/.test(head),
+    labels,
+    repaired: true,
+  };
+}
+
+// LLM 호출 + 읽기. 하나도 못 읽으면 한 번 더 요청한다
+async function askLLM(settings, messages) {
+  try {
+    return extractJson(await callLLM(settings, messages));
+  } catch (e) {
+    if (!/형식이 깨져|JSON/.test(e.message)) throw e;
+    return extractJson(await callLLM(settings, messages));
+  }
 }
 
 const NORMALIZE = { "원인/책임": "원인·책임", "원인ㆍ책임": "원인·책임", "원인 책임": "원인·책임", "대응/조치": "대응·조치", "대응ㆍ조치": "대응·조치", "부정 결과/우려": "부정 결과·우려", "부정결과·우려": "부정 결과·우려", "사실전달": "사실 전달", "긍정성과": "긍정 성과" };
@@ -305,9 +343,9 @@ async function analyzeCluster({ cluster, headlines, force, model }) {
   }
 
   const picked = pickExamples(examples, used.map((h) => h.title));
-  const raw = await callLLM(settings, buildMessages(codebook, cluster, used, picked));
-  const parsed = extractJson(raw);
+  const parsed = await askLLM(settings, buildMessages(codebook, cluster, used, picked));
   const { labels, problems } = validate(parsed, used);
+  if (parsed.repaired) problems.unshift("응답 형식이 일부 깨져 읽을 수 있는 부분만 살림");
   const result = {
     basefacts: String(parsed.basefacts || "").trim(),
     policyEvent: !!parsed.policy_event,
@@ -340,8 +378,7 @@ async function analyzeHeadline({ cluster, target, context, force, model }) {
   }
 
   const picked = pickExamples(examples, [target.title]);
-  const raw = await callLLM(settings, buildSingleMessages(codebook, cluster, target, ctx, picked));
-  const parsed = extractJson(raw);
+  const parsed = await askLLM(settings, buildSingleMessages(codebook, cluster, target, ctx, picked));
   const one = { ...target, key: "t" };
   const { labels, problems } = validate(parsed, [one]);
   const result = {
