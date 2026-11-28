@@ -26,9 +26,9 @@ ev['keywords']=[kws.get((w,e),'') for w,e in zip(ev.week,ev.event)]
 eid = dict(zip(zip(ev.week,ev.event),ev.event_id))
 lab['event_id']=[eid[(w,e)] for w,e in zip(lab.week,lab.event)]
 lab['outlet_type']=lab.outlet.map(TYPE)
-cols=['hid','news_id','week','event_id','event','date','outlet','outlet_type','headline','main','main_ev','sub','sub_ev','source']
+cols=['hid','news_id','week','event_id','event','date','outlet','outlet_type','headline','main','main_ev','sub','sub_ev','source','v3_main']
 lab=lab.sort_values(['week','event_id','date','outlet'])
-lab[cols].rename(columns={'main':'메인 프레임','main_ev':'메인 근거','sub':'서브 프레임','sub_ev':'서브 근거','source':'라벨 출처'}).to_csv(OUT/'labels_silver_4w.csv',index=False,encoding='utf-8-sig')
+lab[cols].rename(columns={'main':'메인 프레임','main_ev':'메인 근거','sub':'서브 프레임','sub_ev':'서브 근거','source':'라벨 출처','v3_main':'v3 메인 프레임'}).to_csv(OUT/'labels_silver_4w.csv',index=False,encoding='utf-8-sig')
 ev[['event_id','week','event','basefact','keywords','headlines','outlets','start','end']].rename(columns={'basefact':'기본 사실'}).to_csv(OUT/'events_4w.csv',index=False,encoding='utf-8-sig')
 nt = pd.read_pickle('notes.pkl').merge(lab[['hid','week','event_id','event','headline','main','sub']],on='hid')
 nt = nt.sort_values(['week','event_id','hid'])

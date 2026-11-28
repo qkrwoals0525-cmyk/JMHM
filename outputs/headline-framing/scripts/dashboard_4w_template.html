@@ -112,6 +112,8 @@
   .diff b { color: var(--fg); font-weight: 600; }
   .q { display: inline-block; font-size: .7rem; padding: 0 .35rem; border-radius: 4px; border: 1px dashed var(--muted); color: var(--muted); margin-left: .3rem; }
 
+  #weeks { flex-wrap: wrap; border-radius: 14px; } #weeks button { white-space: nowrap; }
+  .wsum .t { font-size: 1rem; }
   .wk { font-size: .72rem; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 .35rem; margin-right: .4rem; font-weight: 400; }
   .chip.vf { background: transparent !important; color: var(--muted); border: 1px dashed var(--muted); }
   table.amb { border-collapse: collapse; width: 100%; font-size: .85rem; }
@@ -130,7 +132,7 @@
     <h1>헤드라인 프레이밍 4주</h1>
     <p class="muted" id="meta"></p>
     <p style="margin-top:.5rem">같은 사건을 언론사마다 어떤 프레임으로 제목을 붙였는지 비교해요. 파일럿(1주)을 4주로 늘린 버전이에요. 사건 카드를 누르면 언론사별 제목을 나란히 볼 수 있어요.</p>
-    <p class="status">라벨 · <b>Claude가 코드북 v3로 붙인 silver 라벨</b> <span class="muted">(사람이 검증하지 않은 라벨이에요 · /*BUILT*/)</span></p>
+    <p class="status">라벨 · <b>Claude가 코드북 v4로 붙인 silver 라벨</b> <span class="muted">(사람이 검증하지 않은 라벨이에요 · /*BUILT*/)</span></p>
   </header>
 
   <section aria-labelledby="h-prog">
@@ -150,7 +152,7 @@
       <h2 id="h-dist">프레임 분포 <span class="muted" style="font-weight:400;font-size:.95rem">(<span class="cur-name">전체</span>)</span></h2>
       <div class="seg-toggle" role="group" aria-label="주 선택" id="weeks"></div>
     </div>
-    <p class="note">주 버튼으로 페이지 전체(분포, 사건 카드, 제목 목록)를 그 주로 좁힐 수 있어요. 막대는 메인 프레임 기준이고, "검증 중" 제목은 세지 않아요.</p>
+    <p class="note">주를 고르면 페이지 전체(분포, 사건 목록, 애매 사례)가 그 주 것만 보여요. "전체"는 4주를 합친 분포와 주별 요약을 보여줘요. 막대는 메인 프레임 기준이고, "검증 중" 제목은 세지 않아요.</p>
     <ul class="legend" id="legend"></ul>
     <p class="note">프레임 이름을 누르면 그 프레임만 진하게 보여요. 한 번 더 누르면 돌아와요. 막대 조각에 마우스를 올리면 건수가 나와요.</p>
     <div class="card" style="margin-top:.75rem">
@@ -168,7 +170,7 @@
 
   <section id="events-sec" aria-labelledby="h-ev">
     <h2 id="h-ev">사건별 프레임</h2>
-    <p class="note">다룬 언론사가 많은 순서예요. 막대는 그 사건 제목들의 메인 프레임 비율이에요. 왼쪽 위 작은 글씨가 주예요.</p>
+    <p class="note" id="ev-note"></p>
     <div class="events" id="events"></div>
   </section>
 
@@ -185,7 +187,7 @@
 
   <section aria-labelledby="h-amb">
     <h2 id="h-amb">규칙이 애매했던 사례</h2>
-    <p class="note">코드북 v3로 판단하기 애매했던 제목이에요. 코드북은 고치지 않았고, 이 목록을 보고 제안서(<code>docs/proposals/</code>)로 올릴지 정하면 돼요. "이렇게 둠"이 이번 silver 라벨이에요.</p>
+    <p class="note">코드북 v4로도 판단이 애매했던 제목이에요. 다음 코드북 제안(<code>docs/proposals/</code>)의 후보예요. "이렇게 둠"이 이번 silver 라벨이에요.</p>
     <div class="card" style="margin-top:.75rem;overflow-x:auto"><table class="amb" id="amb"></table></div>
   </section>
 
