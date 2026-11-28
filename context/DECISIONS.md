@@ -9,7 +9,7 @@
 - **영향 범위:** `outputs/headline-framing/labels/labels_claude_v3.csv`, `outputs/headline-framing/labeling/검증_*.xlsx`, README의 "팀원별 독립 라벨링" 단계(→ 검증 30건 라벨링으로 바뀜)
 
 ## D-002 · 2026-11-13 · 재민
-- **결정:** 사건 16개의 기본 사실은 `data/headline-framing/pilot/basefacts.csv`를 따른다. (13개는 Claude 초안을 그대로 채택. SK하이닉스는 "역대 최대"를 기본 사실에 넣지 않고, 주식 결제주기 단축은 대책 발표 사건으로 본다.)
+- **결정:** 사건 16개의 기본 사실은 `data/headline-framing/pilot/basefacts.csv`를 따른다. (13개는 Claude 초안을 그대로 채택. ~~SK하이닉스는 "역대 최대"를 기본 사실에 넣지 않고,~~ (→ D-004: 제목 절반 이상에 나오면 기본 사실) 주식 결제주기 단축은 대책 발표 사건으로 본다.)
 - **이유:** 기본 사실이 프레임 판단의 기준점이라 모든 라벨러(사람·Claude)가 같은 것을 써야 함.
 - **영향 범위:** 라벨링 전체, 검증용 엑셀의 '사건 기본 사실' 시트
 
@@ -17,3 +17,17 @@
 - **결정:** 라벨링 규칙은 `outputs/headline-framing/docs/codebook.md` 한 곳에만 둔다. 각자 Claude의 메모리·Cowork 지침에는 규칙을 적지 않는다. 규칙을 바꾸려면 `docs/proposals/<이름>_<날짜>.md`에 제안을 쓰고, 두 사람이 합의한 뒤에만 코드북 버전을 올린다. 이때 라벨링 스킬도 같이 맞춘다. 불일치 건은 `labels/disagreements.csv`의 `처리` 열(규칙 보완/예시 추가/오류/보류)로 분류한다.
 - **이유:** 두 Claude가 따로 라벨링하면서 규칙 해석이 갈라졌기 때문이다(v1 vs v3 불일치 71건, 확인 질문 Q1~Q8). 기준이 하나여야 일치도를 사람 차이로 해석할 수 있다.
 - **영향 범위:** `docs/codebook.md`, `docs/proposals/`, `skills/headline-frame-labeling/SKILL.md`, `labels/`, `scripts/compare_labels.py`
+
+## D-004 · 2026-11-28 · 훈민 — ✅ 재민 동의 (직접 대화, 확정)
+- **결정:** 코드북을 v4로 올린다. 반영한 제안은 `docs/proposals/훈민_2026-11-28.md` H-01~H-05·H-07~H-09, `재민_2026-11-13.md` P-01(수정)·P-03 A·P-04 A·P-05 B·P-06 B·P-09 Q4다. 서브 규칙은 그대로 둔다(H-06). 주요 내용은 이렇다.
+  - 사건 핵심이 비난이면 비난 인용은 기본 사실
+  - 제목 절반 이상에 나오는 수치·대가·기록은 기본 사실 (D-002의 SK하이닉스 부분을 바꿈)
+  - 당사자 발언 인용은 기본 사실
+  - 맞대응은 갈등, 배경은 원인
+  - 비꼼·깎아내림은 부정
+  - 해석 질문은 그 해석의 프레임
+  - 상고·항소는 사실 전달
+  - 기본 사실은 중심 사건 하나
+- **이유:** 4주 silver 라벨링에서 판단이 갈린 25건과 재민 제안 P-01~P-09를 같이 정리했다. 사건 종류(비난 사건)가 갈등 비율을 부풀리지 않게 하고, 인용·수치 처리를 한 기준으로 맞추기 위해서다.
+- **영향 범위:** `docs/codebook.md`(v4), 라벨링 스킬 세 곳(`skills/headline-frame-labeling/SKILL.md`, `.claude/skills/…`, zip). 기존 `labels_claude_v3.csv`와 4주 silver 라벨(`silver_4w/`)은 v3 기준이라 다시 라벨링해야 한다. P-02·P-07·P-08·P-09 Q3·Q5는 아직 미정이다.
+
