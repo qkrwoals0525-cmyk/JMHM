@@ -1,0 +1,63 @@
+import glob, pandas as pd
+CODE = {'F':'사실 전달','C':'갈등','R':'원인·책임','N':'부정 결과·우려','A':'긍정 성과','P':'대응·조치','O':'기타'}
+FR = list(CODE.values())
+d = pd.read_pickle('headlines_all.pkl')
+d['n'] = d.hid.str[3:].astype(int)
+# 1) 팀 공식 v3 라벨 (파일럿 주, 검증 30건 제외)
+l = pd.read_csv('/home/claude/jmhm/outputs/headline-framing/labels/labels_claude_v3.csv', encoding='utf-8-sig')
+v = set(pd.read_csv('/home/claude/jmhm/data/headline-framing/pilot/verify_ids.csv', encoding='utf-8-sig').id)
+l = l[~l.id.isin(v)].fillna('')
+v3 = {(r['언론사'], r['제목']): r for _, r in l.iterrows()}
+# 2) 이번에 붙인 라벨
+mine = {}; notes = []
+for f in sorted(glob.glob('lab_*.txt')):
+    for line in open(f, encoding='utf-8'):
+        line = line.rstrip('\n')
+        if not line.strip(): continue
+        p = (line.split('|') + [''] * 6)[:6]
+        n, m, me, s, se, memo = int(p[0]), p[1], p[2], p[3], p[4], p[5]
+        mine[n] = (m, me, s, se)
+        if memo: notes.append((n, memo))
+import unicodedata
+def fixev(ev, h):
+    out = []
+    for e in [x.strip() for x in ev.split('/') if x.strip()]:
+        if e not in h:
+            nh = unicodedata.normalize('NFKC', h); ne = unicodedata.normalize('NFKC', e)
+            if len(nh) == len(h) and ne in nh:
+                i = nh.index(ne); e = h[i:i + len(ne)]
+        out.append(e)
+    return ' / '.join(out)
+rows = []
+for r in d.itertuples():
+    base = dict(hid=r.hid, news_id=r.news_id, week=r.week, event=r.event, basefact=r.basefact, date=r.date, outlet=r.outlet, headline=r.headline)
+    if r.verify:
+        rows.append(base | dict(main='검증 중', main_ev='', sub='', sub_ev='', source='검증 중')); continue
+    k = (r.outlet, r.headline)
+    if r.week == 'W4' and k in v3:
+        x = v3[k]
+        rows.append(base | dict(main=x['메인 프레임'], main_ev=x['메인 근거'], sub=x['서브 프레임'], sub_ev=x['서브 근거'], source='팀 v3')); continue
+    m, me, s, se = mine.get(r.n, ('F', '', '', ''))
+    if m == 'X': continue
+    rows.append(base | dict(main=CODE[m], main_ev=fixev(me, r.headline), sub=CODE.get(s, ''), sub_ev=fixev(se, r.headline), source='이번 silver'))
+out = pd.DataFrame(rows)
+# 검사
+bad = []
+for r in out.itertuples():
+    if r.source == '검증 중': continue
+    if r.main not in FR: bad.append((r.hid, '프레임 이름'))
+    if r.main not in ('사실 전달', '기타') and not r.main_ev: bad.append((r.hid, '근거 없음'))
+    for e in [x.strip() for x in (r.main_ev + '/' + r.sub_ev).split('/') if x.strip()]:
+        if e not in r.headline: bad.append((r.hid, f'근거 "{e}" 제목에 없음'))
+    if r.sub and r.sub == r.main: bad.append((r.hid, '서브=메인'))
+print('문제', bad)
+nv = out[out.source != '검증 중']
+print('서브 비율', f"{(nv['sub'] != '').mean():.1%}")
+print(nv['main'].value_counts().to_dict())
+out.to_pickle('labeled.pkl')
+nt = pd.DataFrame(notes, columns=['n', 'memo'])
+nt['hid'] = nt.n.map(dict(zip(d.n, d.hid)))
+nt.to_pickle('notes.pkl')
+# 사건별 10곳 미만 확인
+g = out.groupby(['week', 'event']).outlet.nunique()
+print(g[g < 10])

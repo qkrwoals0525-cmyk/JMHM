@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>헤드라인 프레이밍 4주</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --panel: #ffffff; --fg: #1d1f22; --muted: #686b70; --line: #e2e2dd; --accent: #2f6fc9;
+    --f0: #9a9ca1; --f1: #d9701f; --f2: #2f6fc9; --f3: #c93a37; --f4: #2a9d8f; --f5: #7e4fc0; --f6: #c4c5c8;
+    --body: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg: #17181a; --panel: #202225; --fg: #ececea; --muted: #a2a4a8; --line: #34363a; --accent: #5089df;
+    --f0: #8d9095; --f1: #d0712a; --f2: #5089df; --f3: #d9534f; --f4: #279b8e; --f5: #9a74d6; --f6: #5d5f63; color-scheme: dark } }
+  :root[data-theme="dark"] {
+    --bg: #17181a; --panel: #202225; --fg: #ececea; --muted: #a2a4a8; --line: #34363a; --accent: #5089df;
+    --f0: #8d9095; --f1: #d0712a; --f2: #5089df; --f3: #d9534f; --f4: #279b8e; --f5: #9a74d6; --f6: #5d5f63; color-scheme: dark }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.55; }
+  .wrap { max-width: 68rem; margin-inline: auto; padding: 2rem 1rem 3rem; }
+  @media (min-width: 720px) { .wrap { padding-inline: 2rem; } }
+  h1 { font-size: 1.75rem; margin: 0 0 .25rem; letter-spacing: -.01em; }
+  h2 { font-size: 1.15rem; margin: 0 0 .25rem; }
+  h3 { font-size: .95rem; margin: 0 0 .5rem; color: var(--muted); font-weight: 600; }
+  p { margin: 0; }
+  .muted { color: var(--muted); }
+  .note { color: var(--muted); font-size: .85rem; margin-top: .25rem; }
+  section { margin-top: 2.25rem; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.1rem; }
+  .status { display: inline-block; margin-top: .75rem; padding: .3rem .7rem; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); font-size: .85rem; }
+  .status b { color: var(--accent); }
+
+  /* progress */
+  .steps { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .5rem; }
+  .steps li { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: .55rem .7rem; font-size: .85rem; }
+  .steps li b { display: block; font-size: .9rem; }
+  .steps li.done b::before { content: "✓ "; color: var(--accent); }
+  .steps li.next { border-style: dashed; }
+  .steps li.next b::before { content: "→ "; color: var(--muted); }
+
+  /* KPI */
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem; margin-top: 1.25rem; }
+  .kpi .v { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .kpi .l { color: var(--muted); font-size: .85rem; }
+
+  /* legend */
+  .legend { list-style: none; padding: 0; margin: .75rem 0 0; display: flex; flex-wrap: wrap; gap: .25rem .5rem; }
+  .lg { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: .4rem; padding: .15rem .6rem; border-radius: 999px; border: 1px solid transparent; font-size: .85rem; color: var(--muted); }
+  .lg:hover { border-color: var(--line); color: var(--fg); }
+  .lg[aria-pressed="true"] { border-color: var(--muted); color: var(--fg); font-weight: 600; }
+  .lg:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+  .sw { width: .7rem; height: .7rem; border-radius: 3px; flex: none; }
+
+  /* stacked bars */
+  .bar { display: flex; gap: 2px; height: 14px; width: 100%; }
+  .bar.tall { height: 22px; }
+  .seg { min-width: 3px; transition: opacity .2s; }
+  .seg:first-child { border-radius: 4px 0 0 4px; }
+  .seg:last-child { border-radius: 0 4px 4px 0; }
+  .seg:only-child { border-radius: 4px; }
+  body.focus .seg:not(.on), body.focus .chip:not(.on) { opacity: .15; }
+  .rows { display: grid; gap: .65rem; }
+  .row { display: grid; grid-template-columns: 6.5rem 1fr 3.2rem; align-items: center; gap: .75rem; font-size: .9rem; }
+  .row .n { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; font-size: .85rem; }
+  .dl { display: flex; gap: .9rem; flex-wrap: wrap; margin-top: .5rem; font-size: .82rem; color: var(--muted); }
+  .dl b { color: var(--fg); font-variant-numeric: tabular-nums; }
+
+  /* events */
+  .events { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: .75rem; margin-top: .75rem; }
+  .ev { all: unset; cursor: pointer; display: block; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: .85rem 1rem; }
+  .ev:hover { border-color: var(--muted); }
+  .ev:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+  .ev .t { font-weight: 600; display: flex; justify-content: space-between; gap: .5rem; }
+  .ev .t span { color: var(--muted); font-weight: 400; font-size: .82rem; white-space: nowrap; }
+  .ev .k { color: var(--muted); font-size: .8rem; margin: .2rem 0 .55rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ev .top { font-size: .8rem; color: var(--muted); margin-top: .45rem; }
+
+  /* detail */
+  .back { all: unset; cursor: pointer; color: var(--accent); font-size: .9rem; }
+  .back:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+  .groups { display: grid; gap: 1.25rem; margin-top: 1.25rem; }
+  .outlets { display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: .6rem; }
+  .ol { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: .65rem .8rem; }
+  .ol .name { font-weight: 600; font-size: .88rem; margin-bottom: .3rem; }
+  .ol ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
+  .ol li { font-size: .88rem; }
+  .ol .d { color: var(--muted); font-size: .75rem; margin-left: .3rem; }
+  .chip { display: inline-block; font-size: .72rem; line-height: 1.45; padding: 0 .45rem; border-radius: 999px; color: #fff; white-space: nowrap; margin-right: .35rem; vertical-align: 1px; transition: opacity .2s; }
+  .chip.f0, .chip.f6 { color: var(--fg); }
+  .empty { color: var(--muted); font-size: .85rem; }
+
+  a { color: var(--accent); }
+
+  details { margin-top: 2.25rem; }
+  summary { cursor: pointer; font-weight: 700; font-size: 1.05rem; }
+  dl.code { display: grid; grid-template-columns: max-content 1fr; gap: .5rem 1rem; margin: 1rem 0; }
+  dl.code dt { display: flex; align-items: center; gap: .4rem; font-weight: 600; font-size: .9rem; }
+  dl.code dd { margin: 0; font-size: .9rem; }
+  @media (max-width: 560px) { dl.code { grid-template-columns: 1fr; } dl.code dd { margin-bottom: .5rem; } .row { grid-template-columns: 5rem 1fr 2.6rem; } }
+  ul.todo { margin: .5rem 0 0; padding-left: 1.2rem; }
+  ul.todo li { margin: .25rem 0; }
+
+  .dist-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
+  .seg-toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 2px; background: var(--panel); }
+  .seg-toggle button { all: unset; cursor: pointer; padding: .2rem .9rem; border-radius: 999px; font-size: .85rem; color: var(--muted); }
+  .seg-toggle button[aria-pressed="true"] { background: var(--fg); color: var(--bg); font-weight: 600; }
+  .seg-toggle button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .chip.sub { background: transparent !important; color: var(--muted); border: 1px solid var(--line); }
+  .diff { color: var(--muted); font-size: .75rem; margin-left: .3rem; white-space: nowrap; }
+  .diff b { color: var(--fg); font-weight: 600; }
+  .q { display: inline-block; font-size: .7rem; padding: 0 .35rem; border-radius: 4px; border: 1px dashed var(--muted); color: var(--muted); margin-left: .3rem; }
+
+  .wk { font-size: .72rem; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 .35rem; margin-right: .4rem; font-weight: 400; }
+  .chip.vf { background: transparent !important; color: var(--muted); border: 1px dashed var(--muted); }
+  table.amb { border-collapse: collapse; width: 100%; font-size: .85rem; }
+  table.amb th, table.amb td { text-align: left; padding: .45rem .5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.amb th { color: var(--muted); font-weight: 600; white-space: nowrap; }
+  .bf { margin-top: .5rem; font-size: .88rem; }
+  .bf b { color: var(--muted); font-weight: 600; margin-right: .35rem; }
+  #method ul { margin: .25rem 0 0; padding-left: 1.2rem; font-size: .9rem; } #method li { margin: .2rem 0; }
+  #tip { position: fixed; pointer-events: none; z-index: 10; background: var(--fg); color: var(--bg); font-size: .8rem; padding: .35rem .55rem; border-radius: 6px; max-width: 18rem; opacity: 0; transition: opacity .1s; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>헤드라인 프레이밍 4주</h1>
+    <p class="muted" id="meta"></p>
+    <p style="margin-top:.5rem">같은 사건을 언론사마다 어떤 프레임으로 제목을 붙였는지 비교해요. 파일럿(1주)을 4주로 늘린 버전이에요. 사건 카드를 누르면 언론사별 제목을 나란히 볼 수 있어요.</p>
+    <p class="status">라벨 · <b>Claude가 코드북 v3로 붙인 silver 라벨</b> <span class="muted">(사람이 검증하지 않은 라벨이에요 · /*BUILT*/)</span></p>
+  </header>
+
+  <section aria-labelledby="h-prog">
+    <h2 id="h-prog">지금까지 한 일</h2>
+    <ol class="steps" id="steps"></ol>
+    <div class="kpis">
+      <div class="card kpi"><div class="v" id="k-col">—</div><div class="l">수집한 기사</div></div>
+      <div class="card kpi"><div class="v" id="k-out">—</div><div class="l">언론사</div></div>
+      <div class="card kpi"><div class="v" id="k-ev">—</div><div class="l">분석한 사건</div></div>
+      <div class="card kpi"><div class="v" id="k-hl">—</div><div class="l">헤드라인</div></div>
+    </div>
+    <p class="note" id="k-note"></p>
+  </section>
+
+  <section aria-labelledby="h-dist">
+    <div class="dist-head">
+      <h2 id="h-dist">프레임 분포 <span class="muted" style="font-weight:400;font-size:.95rem">(<span class="cur-name">전체</span>)</span></h2>
+      <div class="seg-toggle" role="group" aria-label="주 선택" id="weeks"></div>
+    </div>
+    <p class="note">주 버튼으로 페이지 전체(분포, 사건 카드, 제목 목록)를 그 주로 좁힐 수 있어요. 막대는 메인 프레임 기준이고, "검증 중" 제목은 세지 않아요.</p>
+    <ul class="legend" id="legend"></ul>
+    <p class="note">프레임 이름을 누르면 그 프레임만 진하게 보여요. 한 번 더 누르면 돌아와요. 막대 조각에 마우스를 올리면 건수가 나와요.</p>
+    <div class="card" style="margin-top:.75rem">
+      <h3 id="all-h">전체</h3>
+      <div class="bar tall" id="all-bar"></div>
+      <div class="dl" id="all-dl"></div>
+    </div>
+    <div class="card" style="margin-top:.75rem">
+      <h3>언론사 유형별</h3>
+      <div class="rows" id="type-rows"></div>
+      <p class="note" style="margin-top:.75rem">종합일간지 6곳(경향·동아·조선·중앙·한겨레·한국일보), 경제지 2곳(매일경제·한국경제), 방송 4곳(KBS·MBC·SBS·YTN)이에요. 유형마다 다룬 사건 구성이 달라서, 막대 차이를 언론사 성향으로 읽으면 안 돼요.</p>
+      <p class="note" id="type-note"></p>
+    </div>
+  </section>
+
+  <section id="events-sec" aria-labelledby="h-ev">
+    <h2 id="h-ev">사건별 프레임</h2>
+    <p class="note">다룬 언론사가 많은 순서예요. 막대는 그 사건 제목들의 메인 프레임 비율이에요. 왼쪽 위 작은 글씨가 주예요.</p>
+    <div class="events" id="events"></div>
+  </section>
+
+  <section id="detail" hidden aria-live="polite">
+    <button type="button" class="back" id="back">← 사건 목록으로</button>
+    <h2 id="d-title" style="margin-top:.75rem"></h2>
+    <p class="note" id="d-meta"></p>
+    <p class="bf" id="d-bf"></p>
+    <div class="bar tall" id="d-bar" style="margin-top:.75rem"></div>
+    <div class="dl" id="d-dl"></div>
+    <div class="groups" id="d-groups"></div>
+  </section>
+
+
+  <section aria-labelledby="h-amb">
+    <h2 id="h-amb">규칙이 애매했던 사례</h2>
+    <p class="note">코드북 v3로 판단하기 애매했던 제목이에요. 코드북은 고치지 않았고, 이 목록을 보고 제안서(<code>docs/proposals/</code>)로 올릴지 정하면 돼요. "이렇게 둠"이 이번 silver 라벨이에요.</p>
+    <div class="card" style="margin-top:.75rem;overflow-x:auto"><table class="amb" id="amb"></table></div>
+  </section>
+
+  <section aria-labelledby="h-next">
+    <h2 id="h-next">다음 할 일</h2>
+    <ul class="todo" id="todo"></ul>
+  </section>
+
+  <details>
+    <summary>사건은 이렇게 골랐어요</summary>
+    <div id="method" style="margin-top:.75rem"></div>
+  </details>
+
+  <details>
+    <summary>프레임은 이렇게 나눴어요 (코드북 요약)</summary>
+    <dl class="code">
+      <dt><span class="sw" style="background:var(--f0)"></span>사실 전달</dt><dd>기본 사실 말고 남는 표현이 없음. 결정, 일정, 절차를 평가 없이 전함</dd>
+      <dt><span class="sw" style="background:var(--f1)"></span>갈등</dt><dd>행위자 사이의 대립과 반발. 강행, 반발, 퇴장, 대치, 상대 비판 인용</dd>
+      <dt><span class="sw" style="background:var(--f2)"></span>원인·책임</dt><dd>왜 그렇게 됐는지, 누구 책임인지 밝힘. ~에, ~로, 영향, "증거 없어"</dd>
+      <dt><span class="sw" style="background:var(--f3)"></span>부정 결과·우려</dt><dd>손실, 위험, 대가, 고통. 급락, 뜀박질, 거액 반환, 또 유예</dd>
+      <dt><span class="sw" style="background:var(--f4)"></span>긍정 성과</dt><dd>기록, 회복, 혜택. 역대 최대 실적, 첫 돌파, 떼일 걱정 끝</dd>
+      <dt><span class="sw" style="background:var(--f5)"></span>대응·조치</dt><dd>문제를 막거나 수습하려는 대책. 체불 막는다, 형사고발, 응시정지</dd>
+      <dt><span class="sw" style="background:var(--f6)"></span>기타</dt><dd>판단 불가. 사설의 당부 등</dd>
+    </dl>
+    <p class="note">갈등·원인·결과는 Semetko &amp; Valkenburg (2000), 원인·대응은 Entman (1993)에서 가져왔고, 사실 전달·기타는 이 프로젝트에서 둔 범주예요. 판단 절차와 예시는 <code>docs/codebook.md</code>에 있어요.</p>
+  </details>
+</div>
+<div id="tip" role="tooltip"></div>
+
+<script id="data" type="application/json">/*DATA*/</script>
+<script>
+/*JS*/
+</script>
+</body>
+</html>
