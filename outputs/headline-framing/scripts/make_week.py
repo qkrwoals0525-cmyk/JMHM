@@ -14,7 +14,8 @@
 출력:
    <출력 폴더>/<주>_articles.csv   기사별 묶음 번호 c (필요한 열만)
    <출력 폴더>/<주>_candidates.csv 후보 묶음 표
-화면에는 후보마다 3~4줄만 보여준다. 표시가 붙은 묶음만 자세히 보면 된다.
+   <출력 폴더>/<주>.pkl            cluster.py 출력과 같은 형식 (다음 단계 make_headlines.py가 읽음)
+화면에는 후보마다 4줄(요약 1줄 + 예시 제목 3개)만 보여준다. 표시가 없어도 섞임이 없다는 뜻은 아니다. 표시가 붙은 묶음만 자세히 보면 된다.
 """
 import collections
 import os
@@ -96,22 +97,29 @@ def main():
     df['s'] = subgroups(df)
     df['d'] = pd.to_datetime(df['일자'].astype(str)).dt.normalize()
     df[KEEP + ['c']].to_csv(f'{outdir}/{week}_articles.csv', index=False, encoding='utf-8-sig')
+    df.drop(columns=['s', 'd']).to_pickle(f'{outdir}/{week}.pkl')
     rows = []
     for c, g in df.groupby('c'):
         if g['언론사'].nunique() < 10:
             continue
         fl, ex = flags(g)
+        for t in g.drop_duplicates('언론사')['제목']:
+            if len(ex) >= 3:
+                break
+            if t not in ex:
+                ex.append(t)
         per_day = g.d.dt.strftime('%m/%d').value_counts().sort_index()
         rows.append(dict(c=c, 기사=len(g), 언론사=g['언론사'].nunique(), 날짜=' '.join(f'{k}:{v}' for k, v in per_day.items()),
-                         키워드=' · '.join(topkw(g, 5)), 표시=' / '.join(fl), 예시1=ex[0], 예시2=ex[1] if len(ex) > 1 else ''))
+                         키워드=' · '.join(topkw(g, 5)), 표시=' / '.join(fl), 예시1=ex[0], 예시2=ex[1] if len(ex) > 1 else '', 예시3=ex[2] if len(ex) > 2 else ''))
     cand = pd.DataFrame(rows).sort_values(['언론사', '기사'], ascending=False)
     cand.to_csv(f'{outdir}/{week}_candidates.csv', index=False, encoding='utf-8-sig')
     print(f'{week}: 기사 {len(df)}건 → 10곳 이상 묶음 {len(cand)}개, 표시 붙은 것 {(cand.표시 != "").sum()}개\n')
     for r in cand.itertuples():
         print(f'c={r.c} | {r.기사}건 {r.언론사}곳 | {r.날짜} | {r.키워드}' + (f' | ⚠ {r.표시}' if r.표시 else ''))
         print(f'   - {r.예시1}')
-        if r.예시2:
-            print(f'   - {r.예시2}')
+        for t in (r.예시2, r.예시3):
+            if t:
+                print(f'   - {t}')
 
 
 if __name__ == '__main__':
