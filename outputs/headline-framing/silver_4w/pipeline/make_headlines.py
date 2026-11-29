@@ -25,7 +25,10 @@ vid = pd.read_csv('/home/claude/jmhm/data/headline-framing/pilot/verify_ids.csv'
 vk = set(map(tuple, pilot[pilot.id.isin(vid)][['언론사', '제목']].values))
 out['verify'] = [(o, h) in vk for o, h in zip(out.outlet, out.headline)]
 out = out.sort_values(['week', 'event', 'date', 'outlet']).reset_index(drop=True)
-out.insert(0, 'hid', [f'{w}-{i:04d}' for i, w in enumerate(out.week, 1)])
+out['_n'] = out.groupby('week').cumcount() + 1
+old = {'W1': 0, 'W4': 652}
+out.insert(0, 'hid', [f'{w}-{n + old.get(w, 0):04d}' if w in old else f'{w}-{n:04d}' for w, n in zip(out.week, out._n)])
+out = out.drop(columns='_n')
 out.to_pickle('headlines_all.pkl')
 s = out.groupby(['week', 'event']).agg(n=('headline', 'size'), o=('outlet', 'nunique'))
 print(s[s.o < 10])

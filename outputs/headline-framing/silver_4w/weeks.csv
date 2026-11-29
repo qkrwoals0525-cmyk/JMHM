@@ -1,5 +1,5 @@
 ﻿week,label,range,collected,available,file
 W1,1주,10/7–10/13,12231,True,NewsResult_20261007-20261013.xlsx
-W2,2주,10/14–10/20,13498,False,NewsResult_20261014-20261020.xlsx
-W3,3주,10/21–10/27,14177,False,NewsResult_20261021-20261027.xlsx
+W2,2주,10/14–10/20,13498,True,NewsResult_20261014-20261020.xlsx
+W3,3주,10/21–10/27,14177,True,NewsResult_20261021-20261027.xlsx
 W4,4주 (파일럿),10/28–11/4,16058,True,NewsResult_20261028-20261104.xlsx

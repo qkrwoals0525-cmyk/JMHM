@@ -175,7 +175,7 @@ function openEvent(ev, scroll = true) {
         const li = el('li'); li.append(chip(r.main));
         if (r.sub) li.append(chip(r.sub, true));
         li.append(document.createTextNode(r.headline), el('span', 'd', r.date.slice(5)));
-        if (r.mev) li.title = `근거: ${r.mev}` + (r.sev ? ` · 서브 근거: ${r.sev}` : '');
+        li.title = (r.mev ? `근거: ${r.mev}` + (r.sev ? ` · 서브 근거: ${r.sev}` : '') + ' · ' : '') + `라벨 방식: ${r.how}`;
         ul.append(li);
       });
       card.append(ul); wrap.append(card);
