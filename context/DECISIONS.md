@@ -47,3 +47,8 @@
 - **이유:** 라벨링을 훈민이 맡기로 해서다. 규칙을 고칠 때마다 합의를 기다리면 라벨링이 멈춘다.
 - **영향 범위:** `docs/codebook.md`(머리말), `docs/proposals/README.md`(규칙 3), `skills/README.md`, D-003(합의 절차 부분 취소선)
 
+## D-007 · 2026-11-29 · 훈민
+- **결정:** 사건 묶기 방식(유사도 0.5, 단일 연결)은 그대로 둔다. 새 주는 `outputs/headline-framing/scripts/make_week.py`로 엑셀 → 사건 후보표를 만들고, ⚠ 표시(섞임 의심, 날짜 두 덩어리, 범죄 의심)가 붙은 묶음만 자세히 본다.
+- **이유:** 유사도를 올리거나 다른 연결 방식을 쓰면 섞임은 줄지만 정상 사건이 많이 쪼개진다 (`experiments/clustering/RESULT.md`). 후보표만 보면 토큰과 시간이 준다.
+- **영향 범위:** `scripts/make_week.py` 추가. 사건 정의(`events_cfg.py`)와 기본 사실은 지금처럼 정한다.
+
