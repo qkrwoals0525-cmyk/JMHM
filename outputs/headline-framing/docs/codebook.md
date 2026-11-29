@@ -4,7 +4,7 @@
 
 ## 버전 기록
 
-> 이 파일이 라벨링 규칙의 유일한 원본입니다. 바꾸고 싶은 점은 `docs/proposals/`에 제안 파일로 적고, 두 사람이 합의한 뒤에만 이 파일을 고칩니다. 라벨링 스킬(`skills/headline-frame-labeling/SKILL.md`)도 함께 맞춥니다.
+> 이 파일이 라벨링 규칙의 유일한 원본입니다. 라벨링 담당(훈민)이 고치고, 고칠 때마다 버전을 올리고 라벨링 스킬(`skills/headline-frame-labeling/`)도 같이 맞춘 뒤 `context/DECISIONS.md`와 로그로 알립니다 (D-006). 의견이나 이의는 `docs/proposals/`에 제안 파일로 적습니다.
 
 | 버전 | 바뀐 점 |
 | --- | --- |

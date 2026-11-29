@@ -23,7 +23,7 @@
 
 ## 고칠 때 (D-003)
 
-- 규칙을 바꾸려면 `docs/proposals/`에 제안 → 합의 → 코드북 버전업 → 스킬 수정 순서로 합니다.
+- 규칙은 라벨링 담당(훈민)이 코드북 버전업 → 스킬 세 곳 수정 → DECISIONS·로그 공유 순서로 바꿉니다 (D-006). 의견은 `docs/proposals/`에.
 - 스킬을 고치면 **세 곳을 같이** 맞춥니다: 이 폴더의 `headline-frame-labeling/`(SKILL.md + scripts/), `.claude/skills/headline-frame-labeling/`, `headline-frame-labeling.zip`.
-- 라벨링 작업 방식(걸러내기 등)은 라벨링 담당(훈민)이 정하고 DECISIONS·로그로 공유합니다 (D-005). 판단 기준(코드북)은 D-003대로 합의합니다.
+- 라벨링 작업 방식(걸러내기 등)은 라벨링 담당(훈민)이 정하고 DECISIONS·로그로 공유합니다 (D-005). 판단 기준(코드북)도 같은 방식입니다 (D-006).
 - 2단계 걸러내기는 `scripts/prefilter.py`를 씁니다 (pandas, scikit-learn 필요).
