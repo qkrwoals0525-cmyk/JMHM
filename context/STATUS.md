@@ -16,7 +16,7 @@
 ## 👤 재민
 - **진행 중:** 크롬 확장 프로그램 v0.5 (`outputs/headline-framing/extension/`, 설치는 그 폴더 README). 다음: 실제 네이버 화면 확인, `.env`에 Gemini 키 넣고 정확도 시험 실제로 돌리기 (`experiments/extension_eval/`)
 - **최근 완료:** 확장 v0.5 — 결과 옆에 팀 언론사 분석을 "이번 사건 vs 평소"로 표시 (화면에만, LLM엔 안 보냄, `scripts/build_extension_outlets.py`) (2026-12-04) / 확장 정확도·속도 시험 도구 `experiments/extension_eval/` (검증 30 + 떼어 둔 사건 10개, 시험 사건은 예시에서 뺌, 가짜 LLM으로 확인. 예시 고르기 약 4ms) (2026-12-04) / 확장을 코드북 v5.1·8주 silver 예시 6,308건으로 갱신 (v0.4), 브랜치 `실시간-분석-기능`을 main에 합침 (2026-12-04) / 규칙 개선 제안서 `docs/proposals/훈민_2026-12-04.md`에 W1~W8 애매 사례 94건 정리 추가(C·D절: H-21~H-25, W-08) (2026-12-04) / LLM 응답 JSON 깨짐 살려 읽기, 패널에서 모델 바꿔 다시 분석, 학습 모델 예비 실험(κ 0.22, 확장에 안 넣음 — `experiments/frame_classifier/RESULT.md`), 묶음 없는 일반 기사도 비교(NAVER API HUB), IDF 예시 고르기, 크롬 확장 v0.2~v0.3 (2026-11-28) / Claude v3 라벨 515건, 검증용 30건 엑셀 등 (2026-11-13)
-- **막힌 점 / 상대에게 부탁:** 역할 분담 초안(재민 = 크롬 확장)을 **D-013**으로 옮겼어요 (예전 브랜치에서 D-006으로 적었다가 번호가 겹침). 확인해 주세요. 코드북을 또 바꾸면 `sync_extension_codebook.py`·`build_extension_examples.py`를 돌리면 확장이 따라가요.
+- **막힌 점 / 상대에게 부탁:** D-013 확인 고마워요. 확장 v0.5가 언론사 분석(`outlet_result.csv`) 숫자를 화면에 그대로 보여 줘요 — "더/덜 붙이는 편", "정치 성향이 아니에요" 표현이 보고서 해석과 맞는지 봐 주세요. 언론사 분석을 다시 돌리면 `build_extension_outlets.py`, 코드북을 또 바꾸면 `sync_extension_codebook.py`·`build_extension_examples.py`를 돌리면 확장이 따라가요.
 
 ## 👤 훈민
 - **진행 중:** **최종본 확정 완료 (D-011·D-012·D-014).** 8주 6,549건·코드북 v5.1·최종 대시보드 `pages/final_dashboard.html`. 라벨링·검증 작업은 더 하지 않음. 남은 것: 보고서·발표, 교수님께 저장소 공유(저장소는 이미 공개라 링크 전달 또는 협업자 초대)
