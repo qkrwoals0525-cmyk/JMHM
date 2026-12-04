@@ -7,9 +7,13 @@
   .hf-lg:hover { border-color: var(--color-border-line); color: var(--color-fg); }
   .hf-lg[aria-pressed="true"] { border-color: var(--color-fg-muted); color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
   .hf-lg:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
-  .hf-wks { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs) var(--cds-gap-sm); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
-  .hf-wks .hf-lg { border-color: var(--color-border-line); padding: 3px var(--cds-pad-md); font-variant-numeric: tabular-nums; }
-  .hf-wks .hf-lg[aria-pressed="true"] { border-color: var(--color-fg); }
+  .hf-wkrow { display: flex; gap: var(--cds-gap-sm); overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x proximity; min-height: 5.5rem; }
+  .hf-wc { all: unset; box-sizing: border-box; flex: 0 0 auto; width: 10rem; display: flex; flex-direction: column; gap: var(--cds-gap-xs); padding: var(--cds-pad-sm) var(--cds-pad-md); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-panel); cursor: pointer; scroll-snap-align: start; }
+  .hf-wc:hover { border-color: var(--color-fg-muted); }
+  .hf-wc[aria-pressed="true"] { border-color: var(--color-fg); box-shadow: inset 0 0 0 1px var(--color-fg); }
+  .hf-wc:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+  .hf-wc-t { font-weight: var(--cds-font-weight-medium); }
+  .hf-wc-d, .hf-wc-n { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
   .hf-chip { display: inline-block; font-size: var(--cds-font-size-caption); line-height: 1.4; padding: 0 var(--cds-pad-sm); border-radius: 999px; color: #fff; white-space: nowrap; font-weight: var(--cds-font-weight-medium); }
   .hf-chip.is-muted { color: var(--color-fg); }
   .hf-chip.is-sub { background: transparent; color: var(--color-fg); font-weight: 400; font-size: 0.72rem; border: 1.5px solid; padding: 0 6px; }
@@ -76,9 +80,9 @@
 
 <div class="hf">
   <header class="hf-head" id="top">
-    <h1>헤드라인 프레이밍 (4주)</h1>
+    <h1>헤드라인 프레이밍</h1>
     <p class="hf-meta">빅카인즈 <b data-draw="dFrom" data-source="summary" data-field="date_from">—</b>–<b data-draw="dTo" data-source="summary" data-field="date_to">—</b> · 주요 언론사 <b data-draw="sOutlets" data-source="summary" data-field="outlets">—</b>곳 · 사건 <b data-draw="sEvents" data-source="summary" data-field="events">—</b>개 · 헤드라인 <b data-draw="sTotal" data-source="summary" data-field="headlines">—</b>건 · 프레임 분류: Claude silver 라벨 (코드북 v4, 최종)</p>
-    <p class="hf-take">4주 동안 주요 언론사 12곳 중 10곳 이상이 함께 다룬 사건을 묶었어요. 사건을 누르면 언론사마다 어떤 제목을 붙였는지 나란히 볼 수 있어요.</p>
+    <p class="hf-take">주마다 주요 언론사 12곳 중 10곳 이상이 함께 다룬 사건을 묶었어요. 사건을 누르면 언론사마다 어떤 제목을 붙였는지 나란히 볼 수 있어요.</p>
     <ul class="hf-legend">
       <li><button type="button" class="hf-lg" data-lg="0" aria-pressed="false"><span class="hf-sw" data-frame="0"></span>사실 전달</button></li>
       <li><button type="button" class="hf-lg" data-lg="1" aria-pressed="false"><span class="hf-sw" data-frame="1"></span>갈등</button></li>
@@ -93,14 +97,8 @@
 
   <section class="hf-sec" id="events">
     <h2>사건</h2>
-    <div class="hf-wks" role="group" aria-label="주 선택">
-      <button type="button" class="hf-lg hf-wk" data-wk="" aria-pressed="true">4주 전체</button>
-      <button type="button" class="hf-lg hf-wk" data-wk="W1" aria-pressed="false">1주 · 10.7–10.13</button>
-      <button type="button" class="hf-lg hf-wk" data-wk="W2" aria-pressed="false">2주 · 10.14–10.20</button>
-      <button type="button" class="hf-lg hf-wk" data-wk="W3" aria-pressed="false">3주 · 10.21–10.27</button>
-      <button type="button" class="hf-lg hf-wk" data-wk="W4" aria-pressed="false">4주 · 10.28–11.4 (파일럿)</button>
-    </div>
-    <p class="hf-note">주별로, 같은 주 안에서는 다룬 언론사가 많은 순서예요. 아래 막대는 그 사건 제목들의 메인 프레임 비율이에요.</p>
+    <div class="hf-wkrow" data-draw="weekCards" data-source="weeks" role="group" aria-label="주 선택"></div>
+    <p class="hf-note">주 카드를 누르면 그 주 사건만 보여요. 처음엔 가장 최근 주가 열려 있어요. 카드의 막대는 그 주 제목 전체의, 사건 카드의 막대는 그 사건 제목들의 메인 프레임 비율이에요. 사건은 다룬 언론사가 많은 순서예요.</p>
     <div class="hf-events" data-draw="eventList" data-source="events">—</div>
   </section>
 
@@ -176,6 +174,23 @@
     },
   });
 
+  dash.calc('weeks', {
+    inputs: ['headlines'],
+    title: '주별 요약',
+    description: '전체와 주마다 기간, 사건 수, 헤드라인 수, 메인 프레임 비율',
+    fn: (headlines) => {
+      const F = {f_fact: '사실 전달', f_conflict: '갈등', f_cause: '원인·책임', f_neg: '부정 결과·우려', f_pos: '긍정 성과', f_resp: '대응·조치', f_other: '기타'};
+      const wks = [...new Set(headlines.map((r) => r.week))].sort((a, b) => Number(String(a).slice(1)) - Number(String(b).slice(1)));
+      const groups = [['ALL', headlines], ...wks.map((w) => [w, headlines.filter((r) => r.week === w)])];
+      return groups.map(([w, rs]) => {
+        const dates = rs.map((r) => r.date).sort();
+        const row = {week: w, date_from: dates[0], date_to: dates[dates.length - 1], events: new Set(rs.map((r) => r.eid)).size, n: rs.length};
+        Object.entries(F).forEach(([k, name]) => { row[k] = rs.filter((r) => r.frame === name).length / rs.length; });
+        return row;
+      });
+    },
+  });
+
   dash.calc('events', {
     inputs: ['headlines'],
     title: '사건별 요약',
@@ -190,7 +205,7 @@
         const row = {eid: id, week: rs[0].week, event: rs[0].event, keywords: rs[0].keywords, basefact: rs[0].basefact, n: rs.length, outlets: new Set(rs.map((r) => r.outlet)).size, date_from: dates[0], date_to: dates[dates.length - 1], n_sub: rs.filter((r) => r.sub).length, n_v3: withV3.length, n_changed: withV3.filter((r) => r.frame !== r.frame_v3).length};
         Object.entries(F).forEach(([k, name]) => { row[k] = rs.filter((r) => r.frame === name).length / rs.length; row['s_' + k] = rs.filter((r) => r.sub === name).length; });
         return row;
-      }).sort((a, b) => (a.week < b.week ? -1 : a.week > b.week ? 1 : 0) || b.outlets - a.outlets || b.n - a.n);
+      }).sort((a, b) => Number(String(a.week).slice(1)) - Number(String(b.week).slice(1)) || b.outlets - a.outlets || b.n - a.n);
     },
   });
 
@@ -198,10 +213,9 @@
     keys: ['f_fact', 'f_conflict', 'f_cause', 'f_neg', 'f_pos', 'f_resp', 'f_other'],
     names: ['사실 전달', '갈등', '원인·책임', '부정 결과·우려', '긍정 성과', '대응·조치', '기타'],
     order: ['조선일보', '중앙일보', '동아일보', '한국일보', '경향신문', '한겨레', '매일경제', '한국경제', 'KBS', 'MBC', 'SBS', 'YTN'],
-    weeks: {W1: '1주', W2: '2주', W3: '3주', W4: '4주'},
     color: (i) => `var(--hf-f${i})`,
     focus: null,
-    week: '',
+    week: null,
     pct: d3.format('.0%'),
     md: (s) => (s ? `${Number(s.slice(5, 7))}.${Number(s.slice(8, 10))}` : ''),
     sel: null,
@@ -213,11 +227,6 @@
     HF.focus = HF.focus === i ? null : i;
     document.querySelectorAll('.hf').forEach((root) => { for (let k = 0; k < 7; k++) root.classList.toggle(`hf-focus-${k}`, HF.focus === k); });
     document.querySelectorAll('.hf-legend .hf-lg').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.lg) === HF.focus)));
-  }));
-  document.querySelectorAll('.hf-wk').forEach((btn) => btn.addEventListener('click', () => {
-    HF.week = btn.dataset.wk || '';
-    document.querySelectorAll('.hf-wk').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.wk || '') === HF.week)));
-    dash.draw('eventList');
   }));
 
   HF.open = (eid) => {
@@ -257,7 +266,14 @@
     if (r.status !== 'ok') return null;
     return r.data.find((e) => e.eid === HF.sel) || null;
   };
-  HF.evMeta = (ev) => `${HF.weeks[ev.week] || ev.week} · 언론사 ${ev.outlets}곳 · 제목 ${ev.n}건 · ${HF.md(ev.date_from)}–${HF.md(ev.date_to)}`;
+  HF.wkName = (w) => (w === 'ALL' ? '전체' : `${Number(String(w).slice(1))}주`);
+  HF.wk = () => {
+    if (HF.week) return HF.week;
+    const r = dash.data('weeks');
+    if (r.status !== 'ok' || !r.data.length) return 'ALL';
+    return r.data[r.data.length - 1].week;
+  };
+  HF.evMeta = (ev) => `${HF.wkName(ev.week)} · 언론사 ${ev.outlets}곳 · 제목 ${ev.n}건 · ${HF.md(ev.date_from)}–${HF.md(ev.date_to)}`;
 
   const stat = (name, field, fmt) => dash.draw(name, (el) => {
     const r = dash.data('summary');
@@ -273,7 +289,8 @@
     const r = dash.data('events');
     if (r.status !== 'ok') { el.textContent = '—'; return; }
     el.replaceChildren();
-    r.data.filter((ev) => !HF.week || ev.week === HF.week).forEach((ev) => {
+    const w = HF.wk();
+    r.data.filter((ev) => w === 'ALL' || ev.week === w).forEach((ev) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'hf-ev';
@@ -289,6 +306,33 @@
       b.addEventListener('click', () => HF.open(ev.eid));
       el.append(b);
     });
+  });
+
+  dash.draw('weekCards', (el) => {
+    const r = dash.data('weeks');
+    if (r.status !== 'ok') { el.textContent = '—'; return; }
+    el.replaceChildren();
+    const cur = HF.wk();
+    let picked = null;
+    r.data.forEach((wk) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'hf-wc';
+      b.setAttribute('aria-pressed', String(wk.week === cur));
+      const t = document.createElement('span'); t.className = 'hf-wc-t'; t.textContent = HF.wkName(wk.week);
+      const d = document.createElement('span'); d.className = 'hf-wc-d'; d.textContent = `${HF.md(wk.date_from)}–${HF.md(wk.date_to)}`;
+      const n = document.createElement('span'); n.className = 'hf-wc-n';
+      const ne = document.createElement('span'); ne.textContent = String(wk.events); ne.dataset.source = 'weeks'; ne.dataset.field = 'events'; ne.dataset.where = `week=${wk.week}`;
+      const nh = document.createElement('span'); nh.textContent = d3.format(',')(wk.n); nh.dataset.source = 'weeks'; nh.dataset.field = 'n'; nh.dataset.where = `week=${wk.week}`;
+      n.append('사건 ', ne, ' · 제목 ', nh);
+      const mini = document.createElement('div'); mini.className = 'hf-mini';
+      HF.segments(mini, wk, false);
+      b.append(t, d, n, mini);
+      b.addEventListener('click', () => { HF.week = wk.week; dash.draw('weekCards'); dash.draw('eventList'); });
+      if (wk.week === cur) picked = b;
+      el.append(b);
+    });
+    if (picked && !HF.scrolled) { HF.scrolled = true; el.scrollLeft = picked.offsetLeft - el.offsetLeft; }
   });
 
   dash.draw('dTitle', (el) => { const ev = HF.current(); el.textContent = ev ? ev.event : '—'; });
