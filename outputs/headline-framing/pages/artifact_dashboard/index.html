@@ -81,7 +81,7 @@
 <div class="hf">
   <header class="hf-head" id="top">
     <h1>헤드라인 프레이밍</h1>
-    <p class="hf-meta">빅카인즈 <b data-draw="dFrom" data-source="summary" data-field="date_from">—</b>–<b data-draw="dTo" data-source="summary" data-field="date_to">—</b> · 주요 언론사 <b data-draw="sOutlets" data-source="summary" data-field="outlets">—</b>곳 · 사건 <b data-draw="sEvents" data-source="summary" data-field="events">—</b>개 · 헤드라인 <b data-draw="sTotal" data-source="summary" data-field="headlines">—</b>건 · 프레임 분류: Claude silver 라벨 (코드북 v4, 최종)</p>
+    <p class="hf-meta">빅카인즈 <b data-draw="dFrom" data-source="summary" data-field="date_from">—</b>–<b data-draw="dTo" data-source="summary" data-field="date_to">—</b> · 주요 언론사 <b data-draw="sOutlets" data-source="summary" data-field="outlets">—</b>곳 · 사건 <b data-draw="sEvents" data-source="summary" data-field="events">—</b>개 · 헤드라인 <b data-draw="sTotal" data-source="summary" data-field="headlines">—</b>건 · 프레임 분류: Claude silver 라벨 (코드북 v5)</p>
     <p class="hf-take">주마다 주요 언론사 12곳 중 10곳 이상이 함께 다룬 사건을 묶었어요. 사건을 누르면 언론사마다 어떤 제목을 붙였는지 나란히 볼 수 있어요.</p>
     <ul class="hf-legend">
       <li><button type="button" class="hf-lg" data-lg="0" aria-pressed="false"><span class="hf-sw" data-frame="0"></span>사실 전달</button></li>
@@ -125,27 +125,29 @@
   </section>
 
   <details class="hf-code" id="codebook">
-    <summary>프레임은 이렇게 나눴어요 (코드북 v4)</summary>
+    <summary>프레임은 이렇게 나눴어요 (코드북 v5)</summary>
     <dl>
       <dt><span class="hf-sw" data-frame="0"></span>사실 전달</dt><dd>기본 사실 말고는 남는 표현이 없음. 의결, 상정, 추진, 비자 발급, 강화안 발표, 판결 뒤 상고·항소</dd>
-      <dt><span class="hf-sw" data-frame="1"></span>갈등</dt><dd>행위자 사이의 대립과 반발, 주고받기(맞대응)를 앞세움. 강행, 반발, 퇴장, 대치, 막말, 초강수, 맞불, 항의성, 상대를 비판하는 제3자 인용</dd>
-      <dt><span class="hf-sw" data-frame="2"></span>원인·책임</dt><dd>이유나 책임 주체, 일이 벌어진 배경을 밝힘. ~에, ~로, ~후, 직후, 틈타, 영향, 후폭풍, 책임 규명, “대북 경고성?” 같은 해석 질문</dd>
-      <dt><span class="hf-sw" data-frame="3"></span>부정 결과·우려</dt><dd>손실, 위험, 대가, 고통을 앞세움. 대상을 비꼬거나 깎아내리는 말도 포함. 뜀박질, 토해내나, 뒤늦게, 절망감, 비상, 주의보, 아프다던 ~, 야반도주</dd>
-      <dt><span class="hf-sw" data-frame="4"></span>긍정 성과</dt><dd>기록, 회복, 혜택을 앞세움. 기본 사실 위에 얹은 평가만. 신기록 썼다, 껑충, 회복, 다행, 대란 피했다</dd>
-      <dt><span class="hf-sw" data-frame="5"></span>대응·조치</dt><dd>문제를 막거나 수습하려는 대책을 앞세움. 체불 막는다, 부정행위 형사고발, 응시정지, 사과, 협의</dd>
+      <dt><span class="hf-sw" data-frame="1"></span>갈등</dt><dd>행위자 사이의 대립과 반발, 주고받기(맞대응)를 앞세움. 강행, 반발, 퇴장, 대치, 막말, 초강수, 맞불, 항의성, 제3자의 비판·유감, 사건 뒤 당사자가 상대나 판결을 공격하는 말</dd>
+      <dt><span class="hf-sw" data-frame="2"></span>원인·책임</dt><dd>이유나 책임 주체, 일이 벌어진 배경을 밝힘. ~에, ~로, ~후, 직후, 틈타, 영향, ~ 후폭풍에, 책임 규명, “대북 경고성?” 같은 해석 질문</dd>
+      <dt><span class="hf-sw" data-frame="3"></span>부정 결과·우려</dt><dd>손실, 위험, 대가, 고통을 앞세움. 대상을 비꼬거나 깎아내리는 말, 나쁜 쪽 기록도 포함. 뜀박질, 토해내나, 날리나, 뒤늦게, 절망감, 비상, 주의보, 후폭풍, 파장, 개미 울린 ~, 헌정사 첫 실형</dd>
+      <dt><span class="hf-sw" data-frame="4"></span>긍정 성과</dt><dd>기록, 회복, 혜택을 앞세움. 기본 사실 위에 얹은 평가와 제3자의 환영·지지. 신기록 썼다, 껑충, 회복, 다행, 대란 피했다, “환영”, “출발점 돼야”</dd>
+      <dt><span class="hf-sw" data-frame="5"></span>대응·조치</dt><dd>문제를 막거나 수습하려는 대책을 앞세움. 체불 막는다, 부정행위 → 형사고발, 기관의 수습 사과, 협의, 제3자의 다짐·“~하라” 요구</dd>
       <dt><span class="hf-sw" data-frame="6"></span>기타</dt><dd>어느 쪽으로도 보기 어려운 제목. 사설의 당부 등</dd>
     </dl>
     <p class="hf-note">판단은 세 단계예요. 먼저 사건의 기본 사실을 제목에서 지워요. 남은 표현을 프레임으로 바꾸고, 그중 주절·따옴표·앞쪽 위치로 가장 강조된 것을 메인으로 붙여요. 두 표현이 따로 있고, 한쪽이 수식어가 아니며, 우열이 갈리지 않을 때만 서브를 하나 더 붙여요.</p>
-    <p class="hf-note">v4에서 기본 사실로 지우는 범위가 넓어졌어요.</p>
+    <p class="hf-note">같은 제목이면 누가 봐도 같은 라벨이 나오도록 v5에서 경계를 정했어요.</p>
     <ul class="hf-rules">
-      <li>기본 사실은 제목이 가장 많은 중심 사건 하나로 정해요.</li>
-      <li>그 사건 제목 절반 이상에 나오는 수치·걸린 대가·기록(“역대 최대”, “397억 반환 걸린”)은 기본 사실이에요. 그 위에 얹은 평가어(“토해내나”, “껑충”)만 프레임이에요.</li>
-      <li>사건 자체가 비난·항의면 그 비난 인용은 기본 사실이고, 언론사가 덧붙인 “막말”, “발끈” 같은 말만 갈등이에요.</li>
-      <li>연설·답변·담화처럼 발언이 곧 사건이면 그 인용은 기본 사실이에요. 대상이나 제3자의 반응 인용만 프레임으로 봐요.</li>
-      <li>대책 발표 사건은 대책 내용을 지우지 않아요. 문제와 대책을 함께 담은 제목은 대응·조치, 대책 이름이나 절차만 담은 제목은 사실 전달이에요.</li>
-      <li>“이유는?”, “무슨 일이?”처럼 답 없는 질문과 걸린 기간(~만에)은 프레임으로 치지 않아요.</li>
+      <li>기본 사실은 중심 사건 하나예요. 그 사건 제목 절반 이상에 나오는 수치·대가·기록·결과 표현(“역대 최대”, “열차 지연 우려”)도 기본 사실이에요.</li>
+      <li>사건 자체가 비난·항의면 그 비난과 같은 방향의 말(“규탄”, “반발”)은 기본 사실이고, 언론사가 덧붙인 “막말”, “발끈” 같은 말만 갈등이에요.</li>
+      <li>단서 표에 없는 약한 말 하나만 남으면(“또”, “이번엔”, “7개만”, “대폭”) 사실 전달이에요.</li>
+      <li>연설·담화처럼 발언이 곧 사건이면 그 인용은 기본 사실이에요. 사건 뒤 당사자의 사과·해명은 사실 전달, 상대나 판결을 공격하는 말만 갈등이에요.</li>
+      <li>제3자 반응은 환영·지지 → 긍정 성과, 다짐·요구 → 대응·조치, 비판·유감 → 갈등이에요.</li>
+      <li>질문은 평가가 담긴 동사(“날리나”)일 때만 프레임이고, “몰수되나”처럼 중립 동사거나 두 해석을 같이 물으면 사실 전달이에요. 전망(“청문회 달굴 듯”)도 사실 전달이에요.</li>
+      <li>대책 발표 사건은 문제를 대책과 따로 강조할 때만(“체불 막는다”, “AI안경 쓰면 형사처벌”) 대응·조치예요. 대책 이름·내용만 있거나 구체적 수단 없는 다짐이면 사실 전달이에요.</li>
+      <li>해설 기사는 뺐고, 사설은 평가어가 있으면 그 프레임, 당부만 있으면 기타예요. 사람 이야기(인간적 흥미)는 따로 프레임이 없어요.</li>
     </ul>
-    <p class="hf-note">라벨은 Claude가 코드북 v4로 붙인 silver 라벨이에요. 남는 말이 거의 없는 제목은 걸러내기 모델이 사실 전달로 두고, 거의 같은 제목은 앞 제목 라벨을 따랐어요. 이런 제목에는 “자동”이 붙어 있고, 걸러낸 것 중 일부는 Claude가 다시 봤어요. 예전 v3 라벨이 있는 제목은 v4와 메인이 달라졌을 때 “v3: …”로 보여줘요. 사진 설명 제목과 개인 피해자 중심 범죄 사건은 뺐고, 주가처럼 날마다 방향이 바뀌는 지표는 날짜별로 따로 묶었어요.</p>
+    <p class="hf-note">라벨은 Claude가 코드북 v5로 붙인 silver 라벨이에요. 남는 말이 거의 없는 제목은 걸러내기 모델이 사실 전달로 두고, 거의 같은 제목은 앞 제목 라벨을 따랐어요. 이런 제목에는 “자동”이 붙어 있고, 걸러낸 것 중 일부는 Claude가 다시 봤어요. 예전 v3 라벨이 있는 제목은 지금 라벨과 메인이 달라졌을 때 “v3: …”로 보여줘요. 사진 설명 제목과 개인 피해자 중심 범죄 사건은 뺐고, 주가처럼 날마다 방향이 바뀌는 지표는 날짜별로 따로 묶었어요.</p>
     <div class="hf-src">
       <h3>어디서 가져왔나요</h3>
       <ul>
@@ -194,7 +196,7 @@
   dash.calc('events', {
     inputs: ['headlines'],
     title: '사건별 요약',
-    description: '사건마다 주, 키워드, 기본 사실, 헤드라인 수, 다룬 언론사 수, 메인 프레임 비율, 서브 프레임 건수, v3 라벨이 있는 제목 중 v4와 메인이 달라진 건수',
+    description: '사건마다 주, 키워드, 기본 사실, 헤드라인 수, 다룬 언론사 수, 메인 프레임 비율, 서브 프레임 건수, v3 라벨이 있는 제목 중 지금 라벨과 메인이 달라진 건수',
     fn: (headlines) => {
       const F = {f_fact: '사실 전달', f_conflict: '갈등', f_cause: '원인·책임', f_neg: '부정 결과·우려', f_pos: '긍정 성과', f_resp: '대응·조치', f_other: '기타'};
       const ids = [...new Set(headlines.map((r) => r.eid))];
@@ -358,7 +360,7 @@
     if (!ev) { el.textContent = '—'; return; }
     const subs = HF.keys.map((k, i) => [HF.names[i], ev['s_' + k]]).filter(([, n]) => n);
     const a = subs.length ? `서브 프레임: ${subs.map(([nm, n]) => `${nm} ${n}건`).join(', ')}` : '서브 프레임이 붙은 제목은 없어요';
-    const b = ev.n_v3 ? ` v3 라벨이 있는 제목 ${ev.n_v3}건 중 v4와 메인이 달라진 제목 ${ev.n_changed}건.` : '';
+    const b = ev.n_v3 ? ` v3 라벨이 있는 제목 ${ev.n_v3}건 중 지금 라벨과 메인이 달라진 제목 ${ev.n_changed}건.` : '';
     el.textContent = `막대는 메인 프레임 비율이에요. ${a}.${b}`;
   });
   dash.draw('dBar', (el) => { const ev = HF.current(); if (!ev) { el.replaceChildren(); return; } HF.segments(el, ev, true); });
