@@ -19,4 +19,4 @@
 4. Claude에게 이 CSV를 아티팩트 데이터로 다시 올려 달라고 하기 (페이지 코드는 안 고쳐도 됨). 아티팩트가 공개 상태면 Claude가 못 고치니 잠깐 비공개로 바꿨다가 돌려놓기
 
 ## CSV 열
-id, week, eid, event, keywords, basefact, date, outlet, outlet_type, headline, frame(v4 메인), sub(v4 서브), evidence(메인 근거), method(Claude/걸러냄/유사 제목), frame_v3(있을 때만)
+id, week, eid, event, keywords, basefact, date, outlet, outlet_type, headline, frame(메인, 지금은 v5), sub(서브), evidence(메인 근거), method(Claude/걸러냄/유사 제목), frame_v3(있을 때만)
