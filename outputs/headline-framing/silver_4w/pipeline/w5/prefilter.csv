@@ -1,0 +1,569 @@
+﻿id,처리,이유,따라갈 id,표본검사
+1,claude,,,N
+2,유사,유사도 0.86,1,N
+3,claude,,,N
+4,claude,,,N
+5,claude,,,N
+6,claude,,,N
+7,걸러냄,남는 말 2개 이하,,N
+8,claude,,,N
+9,claude,,,N
+10,claude,,,N
+11,걸러냄,남는 말 2개 이하,,N
+12,claude,,,N
+13,claude,,,N
+14,claude,,,N
+15,claude,,,N
+16,claude,,,N
+17,걸러냄,남는 말 2개 이하,,N
+18,claude,,,N
+19,claude,,,N
+20,claude,,,N
+21,걸러냄,남는 말 2개 이하,,N
+22,claude,,,N
+23,claude,,,N
+24,claude,,,N
+25,claude,,,N
+26,claude,,,N
+27,claude,,,N
+28,claude,,,N
+29,claude,,,N
+30,claude,,,N
+31,claude,,,N
+32,claude,,,N
+33,claude,,,N
+34,claude,,,N
+35,걸러냄,남는 말 2개 이하,,Y
+36,claude,,,N
+37,claude,,,N
+38,걸러냄,남는 말 2개 이하,,N
+39,claude,,,N
+40,걸러냄,남는 말 2개 이하,,Y
+41,claude,,,N
+42,걸러냄,남는 말 2개 이하,,N
+43,claude,,,N
+44,걸러냄,남는 말 2개 이하,,N
+45,claude,,,N
+46,claude,,,N
+47,claude,,,N
+48,claude,,,N
+49,유사,유사도 0.88,48,N
+50,claude,,,N
+51,claude,,,N
+52,claude,,,N
+53,유사,유사도 0.87,51,N
+54,claude,,,N
+55,claude,,,N
+56,걸러냄,남는 말 2개 이하,,N
+57,유사,유사도 0.87,51,N
+58,claude,,,N
+59,claude,,,N
+60,claude,,,N
+61,claude,,,N
+62,claude,,,N
+63,claude,,,N
+64,claude,,,N
+65,claude,,,N
+66,claude,,,N
+67,claude,,,N
+68,claude,,,N
+69,걸러냄,남는 말 2개 이하,,N
+70,claude,,,N
+71,claude,,,N
+72,claude,,,N
+73,걸러냄,남는 말 2개 이하,,N
+74,걸러냄,남는 말 2개 이하,,N
+75,걸러냄,모델 확률 0.97 이상,,N
+76,claude,,,N
+77,claude,,,N
+78,걸러냄,남는 말 2개 이하,,Y
+79,걸러냄,모델 확률 0.97 이상,,N
+80,claude,,,N
+81,claude,,,N
+82,걸러냄,남는 말 2개 이하,,N
+83,claude,,,N
+84,claude,,,N
+85,claude,,,N
+86,claude,,,N
+87,claude,,,N
+88,걸러냄,모델 확률 0.97 이상,,N
+89,걸러냄,모델 확률 0.97 이상,,N
+90,claude,,,N
+91,claude,,,N
+92,걸러냄,모델 확률 0.97 이상,,N
+93,claude,,,N
+94,claude,,,N
+95,claude,,,N
+96,claude,,,N
+97,걸러냄,남는 말 2개 이하,,N
+98,claude,,,N
+99,claude,,,N
+100,걸러냄,남는 말 2개 이하,,N
+101,claude,,,N
+102,claude,,,N
+103,claude,,,N
+104,걸러냄,남는 말 2개 이하,,N
+105,걸러냄,남는 말 2개 이하,,N
+106,claude,,,N
+107,claude,,,N
+108,claude,,,N
+109,claude,,,N
+110,claude,,,N
+111,claude,,,N
+112,claude,,,N
+113,claude,,,N
+114,claude,,,N
+115,claude,,,N
+116,claude,,,N
+117,claude,,,N
+118,claude,,,N
+119,claude,,,N
+120,claude,,,N
+121,claude,,,N
+122,유사,유사도 0.98,114,N
+123,claude,,,N
+124,claude,,,N
+125,claude,,,N
+126,claude,,,N
+127,claude,,,N
+128,claude,,,N
+129,claude,,,N
+130,claude,,,N
+131,claude,,,N
+132,claude,,,N
+133,claude,,,N
+134,claude,,,N
+135,claude,,,N
+136,claude,,,N
+137,claude,,,N
+138,claude,,,N
+139,걸러냄,남는 말 2개 이하,,N
+140,claude,,,N
+141,claude,,,N
+142,claude,,,N
+143,claude,,,N
+144,claude,,,N
+145,걸러냄,모델 확률 0.97 이상,,N
+146,claude,,,N
+147,claude,,,N
+148,claude,,,N
+149,걸러냄,남는 말 2개 이하,,N
+150,claude,,,N
+151,claude,,,N
+152,claude,,,N
+153,claude,,,N
+154,claude,,,N
+155,claude,,,N
+156,claude,,,N
+157,claude,,,N
+158,claude,,,N
+159,claude,,,N
+160,유사,유사도 0.93,136,N
+161,claude,,,N
+162,claude,,,N
+163,claude,,,N
+164,claude,,,N
+165,claude,,,N
+166,걸러냄,남는 말 2개 이하,,N
+167,claude,,,N
+168,걸러냄,남는 말 2개 이하,,N
+169,claude,,,N
+170,claude,,,N
+171,claude,,,N
+172,claude,,,N
+173,claude,,,N
+174,claude,,,N
+175,claude,,,N
+176,걸러냄,남는 말 2개 이하,,N
+177,claude,,,N
+178,claude,,,N
+179,claude,,,N
+180,claude,,,N
+181,claude,,,N
+182,claude,,,N
+183,claude,,,N
+184,유사,유사도 0.93,162,N
+185,claude,,,N
+186,claude,,,N
+187,claude,,,N
+188,claude,,,N
+189,claude,,,N
+190,claude,,,N
+191,claude,,,N
+192,claude,,,N
+193,claude,,,N
+194,claude,,,N
+195,걸러냄,남는 말 2개 이하,,Y
+196,걸러냄,남는 말 2개 이하,,N
+197,claude,,,N
+198,claude,,,N
+199,claude,,,N
+200,걸러냄,남는 말 2개 이하,,N
+201,claude,,,N
+202,claude,,,N
+203,claude,,,N
+204,걸러냄,남는 말 2개 이하,,N
+205,claude,,,N
+206,claude,,,N
+207,claude,,,N
+208,걸러냄,남는 말 2개 이하,,N
+209,claude,,,N
+210,유사,유사도 1.00,206,N
+211,claude,,,N
+212,claude,,,N
+213,claude,,,N
+214,claude,,,N
+215,claude,,,N
+216,걸러냄,남는 말 2개 이하,,N
+217,claude,,,N
+218,claude,,,N
+219,claude,,,N
+220,claude,,,N
+221,걸러냄,남는 말 2개 이하,,N
+222,claude,,,N
+223,걸러냄,남는 말 2개 이하,,N
+224,claude,,,N
+225,claude,,,N
+226,claude,,,N
+227,걸러냄,남는 말 2개 이하,,N
+228,claude,,,N
+229,걸러냄,모델 확률 0.97 이상,,N
+230,claude,,,N
+231,걸러냄,남는 말 2개 이하,,N
+232,걸러냄,남는 말 2개 이하,,N
+233,claude,,,N
+234,걸러냄,남는 말 2개 이하,,N
+235,걸러냄,남는 말 2개 이하,,N
+236,claude,,,N
+237,걸러냄,남는 말 2개 이하,,N
+238,걸러냄,남는 말 2개 이하,,N
+239,claude,,,N
+240,claude,,,N
+241,claude,,,N
+242,걸러냄,남는 말 2개 이하,,N
+243,걸러냄,남는 말 2개 이하,,N
+244,claude,,,N
+245,claude,,,N
+246,걸러냄,남는 말 2개 이하,,N
+247,걸러냄,남는 말 2개 이하,,N
+248,걸러냄,남는 말 2개 이하,,N
+249,claude,,,N
+250,claude,,,N
+251,걸러냄,남는 말 2개 이하,,N
+252,걸러냄,남는 말 2개 이하,,N
+253,걸러냄,남는 말 2개 이하,,N
+254,claude,,,N
+255,걸러냄,남는 말 2개 이하,,N
+256,걸러냄,남는 말 2개 이하,,N
+257,걸러냄,남는 말 2개 이하,,N
+258,claude,,,N
+259,걸러냄,남는 말 2개 이하,,N
+260,걸러냄,남는 말 2개 이하,,Y
+261,claude,,,N
+262,걸러냄,남는 말 2개 이하,,N
+263,claude,,,N
+264,claude,,,N
+265,claude,,,N
+266,claude,,,N
+267,유사,유사도 0.89,266,N
+268,claude,,,N
+269,걸러냄,남는 말 2개 이하,,N
+270,claude,,,N
+271,걸러냄,남는 말 2개 이하,,N
+272,claude,,,N
+273,claude,,,N
+274,claude,,,N
+275,claude,,,N
+276,claude,,,N
+277,걸러냄,남는 말 2개 이하,,Y
+278,claude,,,N
+279,claude,,,N
+280,claude,,,N
+281,claude,,,N
+282,걸러냄,남는 말 2개 이하,,N
+283,걸러냄,남는 말 2개 이하,,N
+284,claude,,,N
+285,claude,,,N
+286,claude,,,N
+287,claude,,,N
+288,claude,,,N
+289,claude,,,N
+290,걸러냄,남는 말 2개 이하,,Y
+291,claude,,,N
+292,claude,,,N
+293,걸러냄,남는 말 2개 이하,,N
+294,걸러냄,남는 말 2개 이하,,N
+295,걸러냄,남는 말 2개 이하,,N
+296,걸러냄,남는 말 2개 이하,,N
+297,claude,,,N
+298,유사,유사도 0.98,297,N
+299,걸러냄,모델 확률 0.97 이상,,N
+300,걸러냄,남는 말 2개 이하,,N
+301,claude,,,N
+302,claude,,,N
+303,걸러냄,모델 확률 0.97 이상,,N
+304,걸러냄,모델 확률 0.97 이상,,N
+305,claude,,,N
+306,걸러냄,남는 말 2개 이하,,N
+307,걸러냄,남는 말 2개 이하,,N
+308,claude,,,N
+309,claude,,,N
+310,claude,,,N
+311,claude,,,N
+312,claude,,,N
+313,claude,,,N
+314,claude,,,N
+315,걸러냄,남는 말 2개 이하,,N
+316,claude,,,N
+317,claude,,,N
+318,claude,,,N
+319,claude,,,N
+320,claude,,,N
+321,claude,,,N
+322,claude,,,N
+323,claude,,,N
+324,유사,유사도 0.90,305,N
+325,claude,,,N
+326,claude,,,N
+327,claude,,,N
+328,걸러냄,남는 말 2개 이하,,N
+329,걸러냄,모델 확률 0.97 이상,,N
+330,claude,,,N
+331,claude,,,N
+332,claude,,,N
+333,claude,,,N
+334,claude,,,N
+335,claude,,,N
+336,걸러냄,남는 말 2개 이하,,N
+337,claude,,,N
+338,claude,,,N
+339,claude,,,N
+340,claude,,,N
+341,claude,,,N
+342,claude,,,N
+343,claude,,,N
+344,걸러냄,남는 말 2개 이하,,N
+345,claude,,,N
+346,claude,,,N
+347,claude,,,N
+348,claude,,,N
+349,걸러냄,남는 말 2개 이하,,N
+350,걸러냄,남는 말 2개 이하,,N
+351,걸러냄,남는 말 2개 이하,,N
+352,걸러냄,남는 말 2개 이하,,Y
+353,걸러냄,남는 말 2개 이하,,N
+354,claude,,,N
+355,걸러냄,남는 말 2개 이하,,N
+356,걸러냄,남는 말 2개 이하,,N
+357,claude,,,N
+358,유사,유사도 0.86,357,N
+359,claude,,,N
+360,claude,,,N
+361,claude,,,N
+362,걸러냄,남는 말 2개 이하,,N
+363,걸러냄,남는 말 2개 이하,,N
+364,걸러냄,남는 말 2개 이하,,N
+365,걸러냄,모델 확률 0.97 이상,,N
+366,claude,,,N
+367,claude,,,N
+368,claude,,,N
+369,claude,,,N
+370,걸러냄,남는 말 2개 이하,,N
+371,claude,,,N
+372,claude,,,N
+373,claude,,,N
+374,claude,,,N
+375,걸러냄,남는 말 2개 이하,,N
+376,걸러냄,남는 말 2개 이하,,N
+377,걸러냄,남는 말 2개 이하,,N
+378,걸러냄,남는 말 2개 이하,,Y
+379,걸러냄,남는 말 2개 이하,,N
+380,claude,,,N
+381,걸러냄,남는 말 2개 이하,,N
+382,claude,,,N
+383,claude,,,N
+384,걸러냄,남는 말 2개 이하,,N
+385,걸러냄,남는 말 2개 이하,,N
+386,claude,,,N
+387,claude,,,N
+388,claude,,,N
+389,claude,,,N
+390,걸러냄,모델 확률 0.97 이상,,Y
+391,걸러냄,모델 확률 0.97 이상,,N
+392,claude,,,N
+393,claude,,,N
+394,걸러냄,모델 확률 0.97 이상,,N
+395,claude,,,N
+396,claude,,,N
+397,걸러냄,남는 말 2개 이하,,N
+398,claude,,,N
+399,claude,,,N
+400,걸러냄,남는 말 2개 이하,,N
+401,claude,,,N
+402,claude,,,N
+403,claude,,,N
+404,claude,,,N
+405,claude,,,N
+406,걸러냄,남는 말 2개 이하,,N
+407,claude,,,N
+408,claude,,,N
+409,claude,,,N
+410,걸러냄,남는 말 2개 이하,,N
+411,claude,,,N
+412,claude,,,N
+413,claude,,,N
+414,claude,,,N
+415,걸러냄,모델 확률 0.97 이상,,N
+416,claude,,,N
+417,claude,,,N
+418,claude,,,N
+419,걸러냄,남는 말 2개 이하,,N
+420,걸러냄,모델 확률 0.97 이상,,N
+421,claude,,,N
+422,걸러냄,남는 말 2개 이하,,Y
+423,걸러냄,남는 말 2개 이하,,Y
+424,걸러냄,남는 말 2개 이하,,N
+425,claude,,,N
+426,걸러냄,남는 말 2개 이하,,N
+427,걸러냄,남는 말 2개 이하,,N
+428,걸러냄,남는 말 2개 이하,,N
+429,걸러냄,남는 말 2개 이하,,N
+430,claude,,,N
+431,claude,,,N
+432,claude,,,N
+433,claude,,,N
+434,걸러냄,남는 말 2개 이하,,N
+435,claude,,,N
+436,claude,,,N
+437,claude,,,N
+438,걸러냄,남는 말 2개 이하,,N
+439,claude,,,N
+440,걸러냄,남는 말 2개 이하,,N
+441,claude,,,N
+442,걸러냄,남는 말 2개 이하,,N
+443,걸러냄,남는 말 2개 이하,,N
+444,걸러냄,남는 말 2개 이하,,N
+445,걸러냄,남는 말 2개 이하,,Y
+446,claude,,,N
+447,claude,,,N
+448,claude,,,N
+449,걸러냄,남는 말 2개 이하,,N
+450,걸러냄,남는 말 2개 이하,,N
+451,걸러냄,남는 말 2개 이하,,N
+452,claude,,,N
+453,걸러냄,모델 확률 0.97 이상,,N
+454,claude,,,N
+455,걸러냄,모델 확률 0.97 이상,,N
+456,걸러냄,남는 말 2개 이하,,N
+457,걸러냄,남는 말 2개 이하,,Y
+458,걸러냄,남는 말 2개 이하,,N
+459,걸러냄,모델 확률 0.97 이상,,N
+460,걸러냄,모델 확률 0.97 이상,,N
+461,걸러냄,남는 말 2개 이하,,N
+462,걸러냄,모델 확률 0.97 이상,,N
+463,걸러냄,모델 확률 0.97 이상,,N
+464,걸러냄,남는 말 2개 이하,,N
+465,걸러냄,남는 말 2개 이하,,N
+466,claude,,,N
+467,claude,,,N
+468,claude,,,N
+469,걸러냄,남는 말 2개 이하,,N
+470,claude,,,N
+471,유사,유사도 0.96,470,N
+472,걸러냄,모델 확률 0.97 이상,,N
+473,claude,,,N
+474,claude,,,N
+475,claude,,,N
+476,claude,,,N
+477,걸러냄,남는 말 2개 이하,,N
+478,걸러냄,남는 말 2개 이하,,Y
+479,걸러냄,모델 확률 0.97 이상,,N
+480,claude,,,N
+481,claude,,,N
+482,claude,,,N
+483,claude,,,N
+484,claude,,,N
+485,claude,,,N
+486,claude,,,N
+487,claude,,,N
+488,claude,,,N
+489,걸러냄,남는 말 2개 이하,,N
+490,claude,,,N
+491,걸러냄,남는 말 2개 이하,,N
+492,걸러냄,남는 말 2개 이하,,N
+493,걸러냄,남는 말 2개 이하,,Y
+494,걸러냄,남는 말 2개 이하,,N
+495,claude,,,N
+496,걸러냄,남는 말 2개 이하,,N
+497,걸러냄,남는 말 2개 이하,,N
+498,claude,,,N
+499,claude,,,N
+500,claude,,,N
+501,걸러냄,남는 말 2개 이하,,N
+502,걸러냄,남는 말 2개 이하,,N
+503,claude,,,N
+504,claude,,,N
+505,claude,,,N
+506,걸러냄,남는 말 2개 이하,,N
+507,claude,,,N
+508,claude,,,N
+509,걸러냄,남는 말 2개 이하,,Y
+510,claude,,,N
+511,걸러냄,남는 말 2개 이하,,N
+512,claude,,,N
+513,claude,,,N
+514,claude,,,N
+515,claude,,,N
+516,claude,,,N
+517,claude,,,N
+518,걸러냄,남는 말 2개 이하,,N
+519,claude,,,N
+520,걸러냄,남는 말 2개 이하,,N
+521,claude,,,N
+522,claude,,,N
+523,claude,,,N
+524,claude,,,N
+525,claude,,,N
+526,claude,,,N
+527,걸러냄,남는 말 2개 이하,,N
+528,걸러냄,모델 확률 0.97 이상,,N
+529,claude,,,N
+530,claude,,,N
+531,claude,,,N
+532,claude,,,N
+533,걸러냄,남는 말 2개 이하,,N
+534,claude,,,N
+535,claude,,,N
+536,걸러냄,남는 말 2개 이하,,N
+537,claude,,,N
+538,걸러냄,남는 말 2개 이하,,N
+539,claude,,,N
+540,claude,,,N
+541,claude,,,N
+542,claude,,,N
+543,claude,,,N
+544,claude,,,N
+545,claude,,,N
+546,claude,,,N
+547,걸러냄,남는 말 2개 이하,,N
+548,claude,,,N
+549,claude,,,N
+550,걸러냄,남는 말 2개 이하,,N
+551,걸러냄,남는 말 2개 이하,,N
+552,걸러냄,남는 말 2개 이하,,N
+553,claude,,,N
+554,claude,,,N
+555,claude,,,N
+556,claude,,,N
+557,claude,,,N
+558,claude,,,N
+559,claude,,,N
+560,걸러냄,남는 말 2개 이하,,N
+561,걸러냄,남는 말 2개 이하,,N
+562,걸러냄,남는 말 2개 이하,,N
+563,걸러냄,남는 말 2개 이하,,N
+564,걸러냄,남는 말 2개 이하,,Y
+565,걸러냄,남는 말 2개 이하,,N
+566,걸러냄,남는 말 2개 이하,,Y
+567,걸러냄,남는 말 2개 이하,,N
+568,걸러냄,남는 말 2개 이하,,N
