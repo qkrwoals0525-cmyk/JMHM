@@ -4,13 +4,13 @@
 규칙은 여전히 docs/codebook.md 하나뿐이고(D-003), 예시는 그 규칙을 팀이 어떻게 적용했는지 보여 주는 참고 자료다.
 그래서 예시는 확장이 쓰는 코드북과 **같은 버전**으로 붙인 라벨이어야 한다.
 
-예시로 쓰는 제목 (코드북 v4, D-004)
-- 훈민 4주치 silver v4 라벨 (silver_4w/labels_silver_4w.csv). 파일럿 주도 v4로 다시 판단돼 있다
+예시로 쓰는 제목 (코드북 v5.1, D-012)
+- 훈민 8주치 silver 라벨 (silver_4w/labels_silver_4w.csv, W1~W8 6,549건, 코드북 v5.1)
 - 검증용 30건(verify_ids.csv)은 뺀다 — 나중에 확장 정확도를 잴 때 쓰도록 (제목으로 맞춘다)
 - ambiguous_4w.csv 에 오른 애매한 제목은 뺀다
 - 기본 사실은 events_4w.csv (event_id 기준)
 
-옛 v3 파일럿 라벨(labels_claude_v3.csv)은 v4 규칙과 다를 수 있어 기본으로 넣지 않는다.
+옛 v3 파일럿 라벨(labels_claude_v3.csv)은 지금 규칙과 다를 수 있어 기본으로 넣지 않는다.
 라벨 파일이 더 생기면 --labels 로 추가한다 (열: 제목, 사건, 메인 프레임, 메인 근거, 서브 프레임, 서브 근거 — 기본 사실은 basefacts.csv).
 
     python outputs/headline-framing/scripts/build_extension_examples.py
@@ -83,10 +83,10 @@ def main() -> int:
         if ex["t"] in seen: continue
         seen.add(ex["t"]); uniq.append(ex)
 
-    m = re.search(r"^#.*\((v\d+)\)", CODEBOOK.read_text(encoding="utf-8"), re.M)
+    m = re.search(r"^#.*\((v\d+(?:\.\d+)?)\)", CODEBOOK.read_text(encoding="utf-8"), re.M)
     out = {
         "codebook": m.group(1) if m else "v?",
-        "source": "silver_4w/labels_silver_4w.csv (코드북 v4, 검증 30건·애매 제외)" + (" + " + ", ".join(Path(x).name for x in args.labels) if args.labels else ""),
+        "source": "silver_4w/labels_silver_4w.csv (코드북 " + (m.group(1) if m else "v?") + ", 8주 W1~W8, 검증 30건·애매 제외)" + (" + " + ", ".join(Path(x).name for x in args.labels) if args.labels else ""),
         "count": len(uniq),
         "examples": uniq,
     }

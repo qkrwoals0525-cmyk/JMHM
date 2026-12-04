@@ -17,7 +17,7 @@ DST = ROOT / "extension" / "prompt" / "codebook.md"
 
 def main() -> int:
     text = SRC.read_text(encoding="utf-8")
-    m = re.search(r"^#.*\((v\d+)\)", text, re.M)
+    m = re.search(r"^#.*\((v\d+(?:\.\d+)?)\)", text, re.M)
     if not m:
         print("코드북 첫 제목에서 버전 (v숫자)을 찾지 못했습니다:", SRC)
         return 1

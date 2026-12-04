@@ -6,7 +6,7 @@ importScripts("related.js"); // 네이버 검색으로 같은 사건 기사 찾�
 
 const FRAMES = ["사실 전달", "갈등", "원인·책임", "부정 결과·우려", "긍정 성과", "대응·조치", "기타"];
 // 프롬프트를 바꾸면 올린다 (캐시된 옛 결과를 쓰지 않도록)
-const PROMPT_VERSION = "p4"; // 코드북 v4·예시 v4로 바뀜 (옛 저장 결과 무효)
+const PROMPT_VERSION = "p5"; // 코드북 v5.1·8주 예시로 바뀜 (옛 저장 결과 무효)
 const MAX_HEADLINES = 100; // 무료 한도와 응답 길이를 생각한 상한 (넘으면 패널에 안내)
 
 const PROVIDERS = {
@@ -31,7 +31,7 @@ let codebookCache = null;
 async function getCodebook() {
   if (!codebookCache) {
     const text = await (await fetch(chrome.runtime.getURL("prompt/codebook.md"))).text();
-    const m = /^#.*\((v\d+)\)/m.exec(text);
+    const m = /^#.*\((v\d+(?:\.\d+)?)\)/m.exec(text);
     codebookCache = { text, version: m ? m[1] : "v?" };
   }
   return codebookCache;
@@ -155,6 +155,7 @@ const LABEL_STEPS = [
   "   (2) leftover의 표현마다 어느 프레임인지 보고, 판단 절차 3단계대로 메인 프레임, 메인 근거, (필요할 때만) 서브 프레임, 서브 근거를 정한다.",
   "   (3) leftover가 비어 있지 않은데 메인을 사실 전달로 정했다면, 그 표현이 정말 어느 프레임에도 해당하지 않는지 코드북 단서 표현과 보정용 예시로 한 번 더 확인한다.",
   `   프레임 이름은 다음 중 하나를 글자 그대로 쓴다: ${FRAMES.join(", ")}`,
+  "   코드북의 \"제외\"(해설 기사, 사건과 관계없는 제목)는 데이터를 정리할 때 쓰는 규칙이라 여기서는 쓰지 않는다. 그런 제목도 위 프레임 중 하나를 붙인다.",
   "   근거는 제목에서 글자 그대로 옮긴다. 여러 개면 \" / \"로 구분한다. 메인이 사실 전달이면 근거는 빈 문자열.",
   "   서브가 없으면 sub와 sub_evidence는 빈 문자열.",
 ];

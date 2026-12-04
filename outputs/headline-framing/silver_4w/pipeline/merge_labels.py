@@ -64,8 +64,20 @@ print('문제', bad)
 nv = out[out.source != '검증 중']
 print('서브 비율', f"{(nv['sub'] != '').mean():.1%}")
 print(nv['main'].value_counts().to_dict())
+# 2·3주: 걸러내기 + Claude 라벨 (w23/)
+CODE_ = CODE
+w23 = pd.read_pickle('w23/labeled23.pkl')
+HOW = {'claude': 'Claude', '걸러냄': '걸러냄', '유사': '유사 제목'}
+base23 = d[d.week.isin(['W2', 'W3'])].set_index('hid')
+add = []
+for r in w23.itertuples():
+    b = base23.loc[r.hid]
+    add.append(dict(hid=r.hid, news_id=b.news_id, week=b.week, event=b.event, basefact=b.basefact, date=b.date, outlet=b.outlet, headline=b.headline,
+                    main=CODE_[r.main], main_ev=r.me, sub=CODE_.get(r.sub, ''), sub_ev=r.se, source='silver v4', v3_main='', how='Claude' if r.read else HOW[r.how]))
+out = out[~out.week.isin(['W2', 'W3'])].copy(); out['how'] = 'Claude'
+out = pd.concat([out, pd.DataFrame(add)], ignore_index=True)
 out.to_pickle('labeled.pkl')
-nt = pd.DataFrame([l.rstrip('\n').split('|', 1) for l in open('v4_notes.txt', encoding='utf-8') if l.strip()], columns=['hid', 'memo'])
+nt = pd.DataFrame([l.rstrip('\n').split('|', 1) for f in ['v4_notes.txt', 'w23/notes.txt'] for l in open(f, encoding='utf-8') if l.strip()], columns=['hid', 'memo'])
 nt.to_pickle('notes.pkl')
 # 사건별 10곳 미만 확인
 g = out.groupby(['week', 'event']).outlet.nunique()

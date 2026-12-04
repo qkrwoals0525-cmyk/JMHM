@@ -2,7 +2,9 @@
 
 두 사람이 각자 Claude를 써도 진행 상황이 이어지도록, GitHub에 **컨텍스트(상태·결정·로그)** 를 같이 올리는 구조입니다.
 
-## 📰 진행 중인 프로젝트: 뉴스 헤드라인 프레이밍 분석
+## 📰 프로젝트: 뉴스 헤드라인 프레이밍 분석 (최종)
+
+**최종 결과는 [`outputs/headline-framing/README.md`](outputs/headline-framing/README.md)의 "최종 결과"부터 보세요.** 대시보드 최종본은 `outputs/headline-framing/pages/final_dashboard.html` (내려받아 열기).
 
 서강대 ENG3510 「인공지능을 위한 데이터분석」 팀 프로젝트. 같은 사건을 언론사마다 어떤 프레임으로 제목을 붙이는지 비교하고, Claude가 붙인 프레임이 사람 판단과 얼마나 일치하는지 검증합니다.
 
