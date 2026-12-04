@@ -2,7 +2,23 @@
 
 서강대 ENG3510 「인공지능을 위한 데이터분석」 팀 프로젝트입니다. 같은 사건을 언론사마다 어떤 관점(프레임)으로 제목을 붙이는지 비교하고, Claude가 붙인 프레임이 사람의 판단과 얼마나 일치하는지 검증합니다.
 
-현재 단계: **1주치 파일럿 완료, 라벨링 기준(v3) 확정 → 팀원 라벨링 준비 중** (2026-11-13 기준)
+현재 단계: **최종** (2026-12-04, D-011)
+
+## 최종 결과 (여기부터 보세요)
+
+- **대시보드 (최종본):** [`pages/final_dashboard.html`](pages/final_dashboard.html) — 내려받아 더블클릭하면 브라우저에서 열려요 (인터넷 필요 없음). 깃허브에서 누르면 코드만 보이니 꼭 내려받아 여세요.
+- **온라인 대시보드:** https://claude.ai/artifact/CymgyktmyCkR6gjNMxipNQ (같은 내용)
+- **데이터:** 빅카인즈, 2026-10-07 ~ 12-02 8주, 언론사 12곳(종합일간지 6·경제지 2·방송 4), 정치·경제·사회. 12곳 중 10곳 이상이 다룬 사건 233개, 제목 6,549건
+- **라벨:** Claude silver 라벨, 코드북 v5 ([`docs/codebook.md`](docs/codebook.md)) — `silver_4w/labels_silver_4w.csv`
+- **분석 결과:** [`experiments/analysis/RESULT.md`](experiments/analysis/RESULT.md) — 언론사 유형·12곳별 프레임, 검증 30건 일치도
+- **한계·애매 사례:** [`docs/proposals/`](docs/proposals/), `silver_4w/ambiguous_4w.csv`
+- 프레임 분포를 기술한 것이며 특정 언론사가 편향됐다는 결론이 아니에요.
+
+<details><summary>이전 상태 기록</summary>
+
+(2026-11-13 기준) 1주치 파일럿 완료, 라벨링 기준(v3) 확정 → 팀원 라벨링 준비 중
+
+</details>
 
 ## 탐구 질문
 
