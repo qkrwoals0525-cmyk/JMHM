@@ -81,7 +81,7 @@
 <div class="hf">
   <header class="hf-head" id="top">
     <h1>헤드라인 프레이밍</h1>
-    <p class="hf-meta">빅카인즈 <b data-draw="dFrom" data-source="summary" data-field="date_from">—</b>–<b data-draw="dTo" data-source="summary" data-field="date_to">—</b> · 주요 언론사 <b data-draw="sOutlets" data-source="summary" data-field="outlets">—</b>곳 · 사건 <b data-draw="sEvents" data-source="summary" data-field="events">—</b>개 · 헤드라인 <b data-draw="sTotal" data-source="summary" data-field="headlines">—</b>건 · 프레임 분류: Claude silver 라벨 (코드북 v5)</p>
+    <p class="hf-meta">빅카인즈 <b data-draw="dFrom" data-source="summary" data-field="date_from">—</b>–<b data-draw="dTo" data-source="summary" data-field="date_to">—</b> · 주요 언론사 <b data-draw="sOutlets" data-source="summary" data-field="outlets">—</b>곳 · 사건 <b data-draw="sEvents" data-source="summary" data-field="events">—</b>개 · 헤드라인 <b data-draw="sTotal" data-source="summary" data-field="headlines">—</b>건 · 프레임 분류: Claude silver 라벨 (코드북 v5.1)</p>
     <p class="hf-take">주마다 주요 언론사 12곳 중 10곳 이상이 함께 다룬 사건을 묶었어요. 사건을 누르면 언론사마다 어떤 제목을 붙였는지 나란히 볼 수 있어요.</p>
     <ul class="hf-legend">
       <li><button type="button" class="hf-lg" data-lg="0" aria-pressed="false"><span class="hf-sw" data-frame="0"></span>사실 전달</button></li>
@@ -125,7 +125,7 @@
   </section>
 
   <details class="hf-code" id="codebook">
-    <summary>프레임은 이렇게 나눴어요 (코드북 v5)</summary>
+    <summary>프레임은 이렇게 나눴어요 (코드북 v5.1)</summary>
     <dl>
       <dt><span class="hf-sw" data-frame="0"></span>사실 전달</dt><dd>기본 사실 말고는 남는 표현이 없음. 의결, 상정, 추진, 비자 발급, 강화안 발표, 판결 뒤 상고·항소</dd>
       <dt><span class="hf-sw" data-frame="1"></span>갈등</dt><dd>행위자 사이의 대립과 반발, 주고받기(맞대응)를 앞세움. 강행, 반발, 퇴장, 대치, 막말, 초강수, 맞불, 항의성, 제3자의 비판·유감, 사건 뒤 당사자가 상대나 판결을 공격하는 말</dd>
@@ -136,7 +136,7 @@
       <dt><span class="hf-sw" data-frame="6"></span>기타</dt><dd>어느 쪽으로도 보기 어려운 제목. 사설의 당부 등</dd>
     </dl>
     <p class="hf-note">판단은 세 단계예요. 먼저 사건의 기본 사실을 제목에서 지워요. 남은 표현을 프레임으로 바꾸고, 그중 주절·따옴표·앞쪽 위치로 가장 강조된 것을 메인으로 붙여요. 두 표현이 따로 있고, 한쪽이 수식어가 아니며, 우열이 갈리지 않을 때만 서브를 하나 더 붙여요.</p>
-    <p class="hf-note">같은 제목이면 누가 봐도 같은 라벨이 나오도록 v5에서 경계를 정했어요.</p>
+    <p class="hf-note">같은 제목이면 누가 봐도 같은 라벨이 나오도록 v5에서 경계를 정했고, v5.1에서 두 가지를 다듬었어요.</p>
     <ul class="hf-rules">
       <li>기본 사실은 중심 사건 하나예요. 그 사건 제목 절반 이상에 나오는 수치·대가·기록·결과 표현(“역대 최대”, “열차 지연 우려”)도 기본 사실이에요.</li>
       <li>사건 자체가 비난·항의면 그 비난과 같은 방향의 말(“규탄”, “반발”)은 기본 사실이고, 언론사가 덧붙인 “막말”, “발끈” 같은 말만 갈등이에요.</li>
@@ -144,10 +144,11 @@
       <li>연설·담화처럼 발언이 곧 사건이면 그 인용은 기본 사실이에요. 사건 뒤 당사자의 사과·해명은 사실 전달, 상대나 판결을 공격하는 말만 갈등이에요.</li>
       <li>제3자 반응은 환영·지지 → 긍정 성과, 다짐·요구 → 대응·조치, 비판·유감 → 갈등이에요.</li>
       <li>질문은 평가가 담긴 동사(“날리나”)일 때만 프레임이고, “몰수되나”처럼 중립 동사거나 두 해석을 같이 물으면 사실 전달이에요. 전망(“청문회 달굴 듯”)도 사실 전달이에요.</li>
-      <li>대책 발표 사건은 문제를 대책과 따로 강조할 때만(“체불 막는다”, “AI안경 쓰면 형사처벌”) 대응·조치예요. 대책 이름·내용만 있거나 구체적 수단 없는 다짐이면 사실 전달이에요.</li>
+      <li>대책 발표 사건은 문제와 대책을 함께 담으면(“체불 막는다”, “가정폭력 피해자 원치 않아도 처벌”) 대응·조치, 대책 이름·절차만 담으면 사실 전달이에요.</li>
+      <li>언론사가 따옴표 없이 직접 쓴 평가성 꾸밈말(“운동권 노후 보장 논란 민주유공자법”)도 프레임으로 봐요. 주절과 프레임이 다르면 앞에 나온 쪽이 메인, 뒤가 서브예요.</li>
       <li>해설 기사는 뺐고, 사설은 평가어가 있으면 그 프레임, 당부만 있으면 기타예요. 사람 이야기(인간적 흥미)는 따로 프레임이 없어요.</li>
     </ul>
-    <p class="hf-note">라벨은 Claude가 코드북 v5로 붙인 silver 라벨이에요. 남는 말이 거의 없는 제목은 걸러내기 모델이 사실 전달로 두고, 거의 같은 제목은 앞 제목 라벨을 따랐어요. 이런 제목에는 “자동”이 붙어 있고, 걸러낸 것 중 일부는 Claude가 다시 봤어요. 예전 v3 라벨이 있는 제목은 지금 라벨과 메인이 달라졌을 때 “v3: …”로 보여줘요. 사진 설명 제목과 개인 피해자 중심 범죄 사건은 뺐고, 주가처럼 날마다 방향이 바뀌는 지표는 날짜별로 따로 묶었어요.</p>
+    <p class="hf-note">라벨은 Claude가 코드북 v5.1로 붙인 silver 라벨이에요. 남는 말이 거의 없는 제목은 걸러내기 모델이 사실 전달로 두고, 거의 같은 제목은 앞 제목 라벨을 따랐어요. 이런 제목에는 “자동”이 붙어 있고, 걸러낸 것 중 일부는 Claude가 다시 봤어요. 예전 v3 라벨이 있는 제목은 지금 라벨과 메인이 달라졌을 때 “v3: …”로 보여줘요. 사진 설명 제목과 개인 피해자 중심 범죄 사건은 뺐고, 주가처럼 날마다 방향이 바뀌는 지표는 날짜별로 따로 묶었어요.</p>
     <div class="hf-src">
       <h3>어디서 가져왔나요</h3>
       <ul>
