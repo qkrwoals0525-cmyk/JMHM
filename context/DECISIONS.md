@@ -97,6 +97,7 @@
 - **결정:** 재민은 **크롬 확장 프로그램**(네이버 뉴스 헤드라인 옆에 프레임을 실시간으로 표시, `outputs/headline-framing/extension/`)을 맡는다. 라벨링·코드북은 D-005·D-006대로 훈민이 맡는다. 확장은 코드북(`docs/codebook.md`)과 팀 silver 라벨을 **복사해서만** 쓴다(`scripts/sync_extension_codebook.py`, `scripts/build_extension_examples.py`). 규칙은 확장 안에서 따로 만들지 않는다(D-003). 비용이 드는 유료 API는 쓰지 않는다(Gemini 무료 티어, Ollama).
 - **이유:** 분석과 기능 개발을 동시에 진행하기 위해서다. 코드북이 바뀌면 스크립트 두 개만 다시 돌리면 확장이 따라간다.
 - **영향 범위:** `outputs/headline-framing/extension/`, 위 스크립트 두 개. 확장은 2026-12-04 기준 코드북 v5.1·8주 예시 6,308건(v0.4)
+- **추가 (2026-12-04, v0.5):** 훈민의 언론사 분석(`experiments/analysis/outlet_result.csv`)도 같은 방식으로 복사해서만 쓴다(`scripts/build_extension_outlets.py` → `extension/prompt/outlets.json`). 라벨이 나온 뒤 **화면에만** "이번 사건 vs 평소"로 보여 주고 LLM에는 보내지 않는다(코드북 추가 규칙 4).
 
 ## D-014 · 2026-12-04 · 훈민
 - **결정:** 라벨링·검증 작업을 여기서 끝내고, 현재 main(D-011·D-012: W1~W8 6,549건, 코드북 v5.1, `pages/final_dashboard.html`)을 최종으로 한다.

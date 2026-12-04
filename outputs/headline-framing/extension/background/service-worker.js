@@ -397,6 +397,21 @@ async function analyzeHeadline({ cluster, target, context, force, model }) {
   return { ...result, cached: false };
 }
 
+// 팀 언론사 분석 (prompt/outlets.json, scripts/build_extension_outlets.py 가 만든다).
+// 화면에 "평소 이 언론사는 어떤가"를 보여 주는 데만 쓰고, LLM에는 보내지 않는다 (코드북 추가 규칙 4).
+let outletsCache = null;
+async function getOutletStats() {
+  if (!outletsCache) {
+    try {
+      outletsCache = await (await fetch(chrome.runtime.getURL("prompt/outlets.json"))).json();
+    } catch (e) {
+      console.warn("outlets.json 을 읽지 못했습니다", e);
+      outletsCache = { meta: null, outlets: {} };
+    }
+  }
+  return outletsCache;
+}
+
 // 패널에서 고를 수 있는 모델: 설정의 두 모델 + 그 LLM의 기본 모델 + 설정 화면에서 "모델 목록 불러오기"로 받은 목록
 async function listModelChoices() {
   const s = await getSettings();
@@ -424,6 +439,10 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   }
   if (msg && msg.type === "listModels") {
     listModelChoices().then((result) => sendResponse({ ok: true, result }), (err) => sendResponse({ ok: false, error: String(err) }));
+    return true;
+  }
+  if (msg && msg.type === "outletStats") {
+    getOutletStats().then((result) => sendResponse({ ok: true, result }), (err) => sendResponse({ ok: false, error: String(err) }));
     return true;
   }
   if (msg && msg.type === "findRelated") {

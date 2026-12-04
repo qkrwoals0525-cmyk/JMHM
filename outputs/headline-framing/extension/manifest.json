@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "같은 사건, 다른 제목 — 헤드라인 프레임",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "네이버 뉴스 사건 묶음의 헤드라인 프레임을 언론사별로 비교합니다. 무료 LLM(Gemini 무료 티어, Ollama) 사용.",
   "permissions": ["storage"],
   "host_permissions": [

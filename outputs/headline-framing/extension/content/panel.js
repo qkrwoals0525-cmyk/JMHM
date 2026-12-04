@@ -70,6 +70,26 @@
   @keyframes hf-spin { to { transform:rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .sk, .spin { animation:none; } }
   .err { color:var(--bad); white-space:pre-wrap; }
+  /* 언론사별: 이번 사건 vs 평소 (팀 분석) */
+  details.outl { margin:4px 0 10px; border:1px solid var(--line); border-radius:6px; padding:6px 10px 8px; }
+  details.outl summary { cursor:pointer; font-weight:600; font-size:12px; }
+  .orow { display:grid; grid-template-columns:62px 1fr; gap:2px 8px; align-items:center; padding:5px 0; border-top:1px solid var(--line); font-size:12px; }
+  .orow:first-of-type { border-top:none; }
+  .orow .nm { font-weight:600; }
+  .orow .tx { grid-column:2; color:var(--muted); font-size:11px; }
+  .axis { position:relative; height:14px; }
+  .axis .zero { position:absolute; top:0; bottom:0; width:1px; background:var(--muted); opacity:.6; }
+  .axis .band { position:absolute; top:4px; height:6px; border-radius:3px; background:var(--f6); }
+  .axis .dot { position:absolute; top:3px; width:8px; height:8px; margin-left:-4px; border-radius:50%; background:var(--fg); }
+  .axis .now { position:absolute; top:1px; width:12px; height:12px; margin-left:-6px; border-radius:50%; border:2px solid var(--accent); box-sizing:border-box; background:var(--bg); }
+  .axis .now.out { border-radius:2px; }
+  .okey { display:flex; gap:4px; flex-wrap:wrap; color:var(--muted); font-size:11px; margin:6px 0 2px; align-items:center; }
+  .okey .axis.key { display:inline-block; width:24px; flex:none; margin-left:6px; }
+  .okey .axis.key:first-child { margin-left:0; }
+  .otick { display:flex; justify-content:space-between; color:var(--muted); font-size:10px; margin-left:70px; }
+  .ohelp { color:var(--muted); font-size:11px; margin-top:6px; }
+  .ohelp div { margin-top:2px; }
+  .ptag { font-size:11px; color:var(--muted); margin-left:4px; }
   .tip { position:fixed; pointer-events:none; background:var(--fg); color:var(--bg); font-size:12px; padding:4px 8px; border-radius:4px; display:none; z-index:2; }
   `;
 
@@ -132,6 +152,64 @@
     return `<div class="lbl"><span>${esc(label)}</span><span>${rows.length}건</span></div><div class="bar" role="img" aria-label="${esc(label + " 프레임 분포: " + [...m.entries()].filter(([, n]) => n).map(([f, n]) => f + " " + n).join(", "))}">${segs}</div>`;
   }
 
+  // ───── 언론사별 평가 덧붙이기: 이번 사건 vs 평소 (팀 분석, prompt/outlets.json) ─────
+  // 평가 = 메인이 사실 전달이 아닌 제목. 팀 분석과 같은 방식으로 "같은 사건 다른 언론사 평균과의 차이(%p)"를 낸다.
+  // 언론사 정보는 LLM에 보내지 않고, 라벨이 나온 뒤 화면에서만 쓴다 (코드북 추가 규칙 4).
+  let outletStats = null;
+  function setOutlets(stats) { outletStats = stats && stats.outlets && Object.keys(stats.outlets).length ? stats : null; }
+  const sgn = (x, d = 1) => `${x > 0 ? "+" : x < 0 ? "−" : ""}${Math.abs(x).toFixed(d)}`;
+  const pp = (x, d = 1) => `${sgn(x, d)}%p`;
+  const ci = (o) => `95% ${sgn(o.ci[0])} ~ ${sgn(o.ci[1])}`;
+  const TEND = { more: "평소 더 붙이는 편", less: "평소 덜 붙이는 편", none: "평소 뚜렷한 차이 없음" };
+
+  function pressTag(press) {
+    const o = outletStats && outletStats.outlets[press];
+    if (!o || o.tendency === "none") return "";
+    return `<span class="ptag" title="${esc(`팀 분석 ${outletStats.meta.weeks}주: 같은 사건 다른 언론사보다 평가 ${pp(o.adj)} (${ci(o)})`)}">· ${TEND[o.tendency]}</span>`;
+  }
+
+  function outletHtml(headlines, labels) {
+    if (!outletStats) return "";
+    const meta = outletStats.meta || {};
+    const by = new Map();
+    for (const h of headlines) {
+      const l = labels[h.id];
+      if (!l || !l.main || !outletStats.outlets[h.press]) continue;
+      if (!by.has(h.press)) by.set(h.press, { n: 0, k: 0 });
+      const b = by.get(h.press); b.n++; if (l.main !== "사실 전달") b.k++;
+    }
+    if (by.size < 2) return "";
+    const all = [...by.values()];
+    const mean = all.reduce((a, b) => a + b.k, 0) / all.reduce((a, b) => a + b.n, 0); // 이번 사건 12곳 제목 전체의 평가 비율
+    const R = 30; // 축 범위 ±30%p (이번 사건 값이 넘으면 끝에 네모로)
+    const x = (v) => `${((Math.max(-R, Math.min(R, v)) + R) / (2 * R)) * 100}%`;
+    const rows = [...by.entries()].map(([press, b]) => ({ press, ...b, now: (b.k / b.n - mean) * 100, o: outletStats.outlets[press] }))
+      .sort((a, b) => a.o.adj - b.o.adj)
+      .map((r) => {
+        const out = Math.abs(r.now) > R;
+        return `<div class="orow"><span class="nm">${esc(r.press)}</span>
+          <div class="axis" role="img" aria-label="${esc(`${r.press}: 평소 ${pp(r.o.adj)}, 이번 사건 ${pp(r.now)}`)}">
+            <span class="zero" style="left:50%"></span>
+            <span class="band" style="left:${x(r.o.ci[0])};width:calc(${x(r.o.ci[1])} - ${x(r.o.ci[0])})"></span>
+            <span class="dot" style="left:${x(r.o.adj)}"></span>
+            <span class="now${out ? " out" : ""}" style="left:${x(r.now)}" data-tip="${esc(`이번 사건 ${r.k}/${r.n}건 평가 · 사건 평균보다 ${pp(r.now, 0)}`)}"></span>
+          </div>
+          <span class="tx" title="${esc(`평소: 팀 분석 ${r.o.n}건, ${ci(r.o)}`)}">이번 ${r.k}/${r.n}건 (${pp(r.now, 0)}) · ${TEND[r.o.tendency].replace("평소 ", "평소 ")} ${pp(r.o.adj)}</span></div>`;
+      }).join("");
+    const minN = Math.min(...all.map((b) => b.n));
+    return `<details class="outl" open><summary>언론사별 평가 덧붙이기 — 이번 사건 vs 평소</summary>
+      <div class="okey"><span class="axis key"><span class="band" style="left:0;width:22px"></span><span class="dot" style="left:11px"></span></span>평소 (팀 분석, 가로 막대 = 95% 구간)
+        <span class="axis key"><span class="now" style="left:7px"></span></span>이번 사건 (네모 = ±30 밖)</div>
+      <div class="otick"><span>덜 붙임 −${R}</span><span>0</span><span>+${R} 더 붙임</span></div>
+      ${rows}
+      <div class="ohelp">
+        <div>평가 = 메인 프레임이 사실 전달이 아닌 제목. 값은 같은 사건 다른 언론사 평균과의 차이예요 (이번 사건 평균 ${Math.round(mean * 100)}%).</div>
+        <div>평소 = 팀 분석 ${meta.weeks || "?"}주 ${meta.headlines ? meta.headlines.toLocaleString() : "?"}건 (코드북 ${esc(meta.codebook || "?")}, Claude 라벨). 95% 구간이 0을 넘지 않는 곳만 "더/덜 붙이는 편"이에요. 12곳 전체 차이는 작아요 (Cramér V ${meta.cramerV ?? "?"}).</div>
+        <div>이번 사건은 언론사당 기사가 ${minN === 1 ? "1건뿐인 곳도 있어" : "몇 건뿐이라"} 평소와 달라 보여도 우연일 수 있어요.</div>
+        <div>제목에 평가를 덧붙이는 방식의 차이이지 정치 성향이 아니에요. 라벨은 언론사 이름을 보지 않고 붙였어요.</div>
+      </div></details>`;
+  }
+
   function render() {
     const { headlines, result, scope, total } = state;
     const filter = scope === "pilot" ? "all" : state.filter;
@@ -148,7 +226,7 @@
         const l = labels[h.id] || {};
         const sub = l.sub ? `<span class="chip"><i class="sw" style="background:${color(l.sub)}"></i>서브 ${esc(l.sub)}</span>` : "";
         const warn = l.warnings && l.warnings.length ? `<div class="warn">⚠ ${esc(l.warnings.join(", "))}</div>` : "";
-        return `<li><div class="press">${h.pilotPress ? '<span class="star">★</span> ' : ""}${esc(h.press)}${sub}</div>
+        return `<li><div class="press">${h.pilotPress ? '<span class="star">★</span> ' : ""}${esc(h.press)}${pressTag(h.press)}${sub}</div>
           <a href="${esc(h.url)}" target="_blank" rel="noopener">${highlight(h.title, [l.mainEvidence, l.subEvidence])}</a>
           ${l.leftover ? `<div class="left">남는 표현: ${esc(l.leftover)}</div>` : ""}${warn}</li>`;
       }).join("")}</ul>`).join("");
@@ -168,6 +246,7 @@
     shell(`${alert}<div class="facts"><b>기본 사실 (LLM 추정)</b>${esc(result.basefacts || "-")}${result.policyEvent ? '<span class="tag">대책 발표 사건</span>' : ""}</div>
       <div class="dist">${scope === "pilot" ? barHtml("★ 주요 12곳", headlines, labels) : barHtml("전체 언론사", headlines, labels) + (pilotRows.length ? barHtml("★ 주요 12곳", pilotRows, labels) : "")}</div>
       <div class="legend">${legend}</div>
+      ${outletHtml(headlines, labels)}
       <div class="controls">${scope === "pilot"
         ? (total > headlines.length ? `<button data-act="scope-all" title="다른 언론사까지 분석해서 시간이 더 걸려요">전체 ${total}건 분석</button>` : "")
         : `<button data-f="all" class="${filter === "all" ? "on" : ""}">전체</button><button data-f="pilot" class="${filter === "pilot" ? "on" : ""}">★ 12곳만</button>`}<span class="sp"></span>${modelSelect(result.model)}<button data-act="redo">다시 분석</button></div>
@@ -273,5 +352,5 @@
 
   function close() { stopLoading(); if (host) host.remove(); host = null; state = null; }
 
-  window.HFPanel = { FRAMES, open, showResult, showError, showEmpty, close, color };
+  window.HFPanel = { FRAMES, setOutlets, open, showResult, showError, showEmpty, close, color };
 })();

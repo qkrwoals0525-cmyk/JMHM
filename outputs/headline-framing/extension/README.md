@@ -26,7 +26,18 @@
 | `background/service-worker.js` | 프롬프트 만들기, LLM 호출(OpenAI 호환 주소), 응답 검사, 결과 캐시 |
 | `options/` | LLM 설정 화면 (키는 이 브라우저의 chrome.storage.local 에만 저장) |
 | `prompt/examples.json` | **팀 라벨 예시** (few-shot). 직접 고치지 말고 `python outputs/headline-framing/scripts/build_extension_examples.py` 로 다시 만든다 |
+| `prompt/outlets.json` | **팀 언론사 분석 복사본** (`experiments/analysis/outlet_result.csv`). 직접 고치지 말고 분석을 다시 돌린 뒤 `python outputs/headline-framing/scripts/build_extension_outlets.py` 실행. 화면 표시에만 쓰고 LLM에는 안 보냄 |
 | `prompt/codebook.md` | **`docs/codebook.md` 복사본.** 직접 고치지 말고 코드북을 바꾼 뒤 `python outputs/headline-framing/scripts/sync_extension_codebook.py` 실행 (D-003) |
+
+## 언론사별 평가 덧붙이기 — 이번 사건 vs 평소 (v0.5, 2026-12-04)
+- 결과를 더 객관적으로 읽도록, 훈민의 언론사 분석(`experiments/analysis/RESULT.md`, 8주 6,549건, 코드북 v5.1)을 결과 옆에 같이 보여 준다
+  - **평가** = 메인 프레임이 사실 전달이 아닌 제목. 값은 **같은 사건 다른 언론사 평균과의 차이(%p)** (팀 분석과 같은 계산)
+  - **평소** = 팀 분석 값과 95% 구간(사건 단위 부트스트랩). 구간이 0을 넘지 않을 때만 "더/덜 붙이는 편" (지금: 덜 KBS·동아일보·YTN, 더 한국일보·MBC·SBS, 나머지 6곳은 뚜렷한 차이 없음)
+- **비교 패널**: 막대·범례 아래 "언론사별 평가 덧붙이기" — 12곳마다 평소(회색 막대 = 95% 구간, 검은 점) vs 이번 사건(파란 원, ±30%p 밖이면 네모), "이번 k/n건 (±%p) · 평소 …". 기사 목록의 언론사 이름 옆에도 "평소 더/덜 붙이는 편" (뚜렷한 곳만)
+- **기사 하나 분석 상자**: "SBS 평소(팀 분석 8주 240건): 같은 사건 다른 언론사보다 평가를 더 붙이는 편 (+7.6%p, 95% +2.2 ~ +13.1)"
+- 주의 문구를 화면에 같이 띄움: 이번 사건은 언론사당 기사가 몇 건뿐이라 우연일 수 있음 / 제목 쓰는 방식 차이이지 정치 성향이 아님 / 라벨은 언론사 이름을 보지 않고 붙임
+- **LLM 프롬프트는 그대로** (언론사 정보 안 보냄, 코드북 추가 규칙 4). 그래서 `PROMPT_VERSION`도 그대로 → 저장된 결과를 다시 쓴다
+- 팀 분석에 없는 언론사(12곳 밖)는 표시하지 않음
 
 ## 묶음 없는 기사 비교 — 네이버 검색 (v0.3, 2026-11-28)
 - 네이버는 섹션 위쪽 "헤드라인 뉴스"(약 10건)에만 사건 묶음(`/cluster/c_…`)을 붙인다. 아래 일반 기사는 묶음이 없어 같은 사건 기사를 알 수 없음

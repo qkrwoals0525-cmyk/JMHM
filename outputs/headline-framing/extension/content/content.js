@@ -212,13 +212,20 @@
     const sub = l && l.sub ? `<div class="hf-row">${sw(l.sub)}<span>서브 ${esc(l.sub)}</span>${l.subEvidence ? `<span class="hf-muted">· “${esc(l.subEvidence)}”</span>` : ""}</div>` : "";
     const left = l && l.leftover ? `<div class="hf-muted">남는 표현: ${esc(l.leftover)}</div>` : "";
     const warn = l && l.warnings && l.warnings.length ? `<div class="hf-warn">⚠ ${esc(l.warnings.join(", "))}</div>` : "";
+    const o = outletStats && outletStats.outlets && outletStats.outlets[h.press];
+    const sgn = (x) => `${x > 0 ? "+" : x < 0 ? "−" : ""}${Math.abs(x).toFixed(1)}`;
+    const pp = (x) => `${sgn(x)}%p`;
+    const outlet = o
+      ? `<div class="hf-muted" title="평가 = 메인 프레임이 사실 전달이 아닌 제목. 95% 구간이 0을 넘지 않을 때만 '더/덜 붙이는 편'. 제목 쓰는 방식 차이이지 정치 성향이 아니에요. 라벨은 언론사 이름을 보지 않고 붙였어요.">${esc(h.press)} 평소(팀 분석 ${outletStats.meta.weeks}주 ${o.n}건): 같은 사건 다른 언론사보다 평가를 ${
+          o.tendency === "more" ? `<b>더 붙이는 편</b> (${pp(o.adj)}` : o.tendency === "less" ? `<b>덜 붙이는 편</b> (${pp(o.adj)}` : `붙이는 정도가 뚜렷하게 다르지 않음 (${pp(o.adj)}`
+        }, 95% ${sgn(o.ci[0])} ~ ${sgn(o.ci[1])})</div>` : "";
     const facts = `<div class="hf-muted">기본 사실(추정${r.contextCount ? `, 같은 사건 ${r.contextCount}건 참고` : ", 다른 기사 없음"}): ${esc(r.basefacts || "-")}</div>`;
     const cmp = ctx.compare && others.length > 1
       ? `<button class="hf-act" data-a="cmp">다른 언론사와 비교${pilotN ? ` (주요 12곳 ${pilotN}건 더)` : ""}</button>`
       : ctx.needKey && ctx.needKey()
         ? `<button class="hf-act" data-a="key" title="네이버가 사건 묶음을 붙이지 않은 기사라, 같은 사건 기사를 찾으려면 네이버 검색 키가 필요해요">다른 언론사와 비교 (검색 키 필요)</button>` : "";
     box.innerHTML = `<div class="hf-row">${main}<span class="hf-sp"></span><button class="hf-x" title="닫기">×</button></div>
-      ${sub}${left}${facts}${warn}
+      ${sub}${left}${facts}${outlet}${warn}
       <div class="hf-row">${cmp}<button class="hf-act" data-a="redo" title="저장된 결과 대신 새로 분석">다시 분석</button><span class="hf-muted">${esc(r.model)}${r.exampleCount ? ` · 팀 예시 ${r.exampleCount}건 참고` : ""}${r.cached ? " · 저장된 결과" : ""} · 참고용</span></div>`;
     box.querySelector(".hf-x").onclick = () => box.remove();
     box.querySelector('[data-a="redo"]').onclick = () => analyzeOne(h, { ...ctx, force: true });
@@ -330,6 +337,10 @@
       console.warn(TAG, "화면 읽기 실패 (네이버 화면 구조가 바뀌었을 수 있음)", e);
     }
   }
+
+  // 팀 언론사 분석 (평소 이 언론사가 평가를 더/덜 붙이는지). 화면 표시에만 쓴다
+  let outletStats = null;
+  ask({ type: "outletStats" }, (r) => { outletStats = r; HFPanel.setOutlets(r); }, () => {});
 
   refreshModels();
   run();
