@@ -5,7 +5,10 @@
     python outputs/headline-framing/scripts/style_final_html.py
 
 하는 일
-- 디자인: 흰 배경, 위쪽에 붙는 탭(개요·사건별 비교·코드북) + 프레임 범례 바, 번호 배지 섹션, 회색 카드.
+- 디자인: 첫 화면에 핵심 숫자(빅카인즈에서 수집한 기사 수 포함), 위쪽에 붙는 탭(개요·사건별 비교·코드북) + 프레임 범례 바,
+  번호 배지 섹션, 회색 카드, 개요의 결과 차트(전체 프레임 비율, 언론사별 평가 덧붙이기),
+  사건 상세 맨 위의 "언론사 12곳 한눈에" 줄, 스크롤할 때 나타나는 효과.
+  언론사별 차트 숫자는 experiments/analysis/outlet_result.csv를 그대로 읽는다.
   사건을 열면 탭 자리가 "사건별 비교 › 사건 이름"으로 바뀐다. 데이터·계산·그리기 코드는 build_final_html.py 그대로다.
 - 원문 링크: data/headline-framing/raw/의 빅카인즈 엑셀 URL 열을 (언론사, 제목)으로 맞춰 데이터에 url 열을 붙이고,
   언론사 카드의 제목을 누르면 원문 기사가 새 탭에서 열리게 한다. 못 찾은 제목은 글자로만 둔다.
@@ -189,14 +192,94 @@ CSS = r'''<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/p
   .hf-link::after { content: "↗"; font-size: 0.75em; color: var(--muted); margin-left: 0.25em; }
   .hf-link:hover::after { color: var(--accent); }
   .hf-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+
+  /* hero */
+  .hero { padding: 1rem 0 3.25rem; }
+  .hero-eyebrow { display: inline-flex; align-items: center; margin: 0 0 1.4rem; padding: .35rem .85rem; border-radius: 999px; background: var(--accent-soft); font-size: .88rem; font-weight: 600; color: var(--accent); }
+  .hero-t { margin: 0; font-size: clamp(2.6rem, 5.4vw, 4.2rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.04em; }
+  .hero-t em { font-style: normal; background: linear-gradient(90deg, #2f6bdc, #E27A2E); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero-lead { margin: 1.3rem 0 0; max-width: 40rem; font-size: 1.08rem; line-height: 1.75; color: var(--fg-2); }
+  .hero-stats { display: grid; grid-template-columns: 1.35fr repeat(4, minmax(0, 1fr)); gap: 1rem; margin: 2.6rem 0 0; }
+  @media (max-width: 900px) { .hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hero-stats .big { grid-column: 1 / -1; } }
+  .hero-stats div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: .35rem; background: var(--card); border-radius: 16px; padding: 1.15rem 1.3rem; }
+  .hero-stats dt { font-size: .86rem; color: var(--muted); }
+  .hero-stats dd { margin: 0; font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .hero-stats dd small { font-size: .95rem; font-weight: 600; color: var(--fg-2); margin-left: 2px; }
+  .hero-stats .big { background: linear-gradient(135deg, #2f6bdc, #5b8cff); box-shadow: 0 12px 28px -14px rgba(47,107,220,.7); }
+  .hero-stats .big dt { color: rgba(255,255,255,.85); }
+  .hero-stats .big dd, .hero-stats .big dd small { color: #fff; }
+  .hero-stats .big dd { font-size: 2.15rem; }
+  .hero-note { margin: .9rem 0 0; font-size: .85rem; color: var(--muted); }
+
+  .topbar { margin-top: 0; border-top: 0; border-top: 1px solid var(--line); box-shadow: 0 8px 24px -18px rgba(15, 25, 50, .25); }
+
+  /* results */
+  .res-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .res-card { background: var(--card); border-radius: 18px; padding: 1.6rem 1.75rem; display: flex; flex-direction: column; gap: 1rem; }
+  .res-h { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+  .res-h b { font-size: 1.1rem; font-weight: 800; letter-spacing: -0.01em; }
+  .res-h span { font-size: .85rem; color: var(--muted); }
+  .res-big { font-size: 2.6rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .res-big small { font-size: 1rem; font-weight: 600; color: var(--fg-2); margin-left: .4rem; letter-spacing: 0; }
+  .res-card .hf-bar { height: 2.6rem; border-radius: 12px; }
+  .fp { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) 4.2rem; column-gap: 1rem; row-gap: .15rem; align-items: center; font-size: .9rem; }
+  .fp-axis { grid-column: 2; position: relative; height: 1.4rem; font-size: .75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .fp-axis span { position: absolute; transform: translateX(-50%); bottom: 0; }
+  .fp-n { font-weight: 600; white-space: nowrap; }
+  .fp-n small { display: block; font-size: .72rem; font-weight: 400; color: var(--muted); }
+  .fp-tr { position: relative; height: 2.1rem; }
+  .fp-tr::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px dashed #dde0e5; }
+  .fp-zero { position: absolute; top: -.2rem; bottom: -.2rem; width: 0; border-left: 1.5px solid #b5bac2; }
+  .fp-ci { position: absolute; top: 50%; height: 4px; margin-top: -2px; border-radius: 999px; background: var(--c); opacity: .35; transform-origin: left; transform: scaleX(0); transition: transform .8s cubic-bezier(.2,.7,.2,1); }
+  .fp-dot { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px #fff; transform: scale(0); transition: transform .5s cubic-bezier(.3,1.6,.5,1) .35s; }
+  .fp.on .fp-ci { transform: scaleX(1); } .fp.on .fp-dot { transform: scale(1); }
+  .fp-v { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--c); }
+  .fp-key { display: flex; gap: 1.2rem; flex-wrap: wrap; font-size: .82rem; color: var(--fg-2); }
+  .fp-key i { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; margin-right: .35rem; vertical-align: -1px; }
+
+  /* outlet strip in detail */
+  .strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); gap: .6rem; }
+  .strip-c { all: unset; box-sizing: border-box; cursor: pointer; background: var(--card); border-radius: 12px; padding: .7rem .8rem; display: flex; flex-direction: column; gap: .45rem; transition: background .15s, transform .15s; }
+  .strip-c:hover { background: #fff; box-shadow: 0 0 0 1.5px var(--accent); transform: translateY(-1px); }
+  .strip-c:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .strip-n { display: flex; justify-content: space-between; font-size: .82rem; font-weight: 700; }
+  .strip-n small { font-weight: 400; color: var(--muted); }
+  .strip-d { display: flex; flex-wrap: wrap; gap: 3px; min-height: 10px; }
+  .strip-d i { width: 10px; height: 10px; border-radius: 3px; }
+  .strip-e { font-size: .75rem; color: var(--muted); }
+  .hf-out { scroll-margin-top: 6rem; }
+  .hf-out.flash { animation: flash 1.2s ease; }
+  @keyframes flash { 0%, 40% { box-shadow: 0 0 0 2px var(--accent); } 100% { box-shadow: 0 0 0 2px transparent; } }
+
+  /* polish */
+  .num { background: linear-gradient(135deg, #2f6bdc, #5b8cff); color: #fff; box-shadow: 0 6px 14px -6px rgba(47,107,220,.6); }
+  .hf-ev:hover { transform: translateY(-3px); }
+  .hf-ev { transition: background .15s, border-color .15s, box-shadow .2s, transform .2s; }
+  .hf-wkrow { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: .6rem; overflow: visible; min-height: 0; padding: 0; }
+  .hf-wc { width: auto; padding: .8rem .8rem; }
+  .hf-wc-n { white-space: normal; word-break: keep-all; }
+  .js .rv { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
+  .js .rv.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .js .rv, .hc-list li, .fp-ci, .fp-dot { opacity: 1 !important; transform: none !important; transition: none !important; animation: none !important; } }
 </style>'''
 
 BODY = r'''<div class="hf-page">
 <main class="hf-main">
 @@DATA@@
 
-<p class="eyebrow">인공지능을 위한 데이터분석 (ENG3510-01) · 팀 헤드라인랩</p>
-<h1 class="doc-title">같은 사건, 다른 제목<br>헤드라인 프레이밍 비교</h1>
+<header class="hero" id="hero">
+  <p class="hero-eyebrow">인공지능을 위한 데이터분석 (ENG3510-01) · 팀 헤드라인랩</p>
+  <h1 class="hero-t">같은 사건,<br><em>다른 제목</em></h1>
+  <p class="hero-lead">주요 언론사 12곳이 같은 사건에 붙인 헤드라인을 8주 동안 모아, 사실만 전하는지 아니면 갈등·책임·우려 같은 평가를 덧붙이는지 프레임으로 나눠 비교했어요.</p>
+  <dl class="hero-stats">
+    <div class="big"><dt>빅카인즈에서 수집한 기사</dt><dd><span id="raw-n">@@RAWN@@</span><small>건</small></dd></div>
+    <div><dt>기간</dt><dd><span data-draw="dFrom" data-source="summary" data-field="date_from">—</span>–<span data-draw="dTo" data-source="summary" data-field="date_to">—</span></dd></div>
+    <div><dt>주요 언론사</dt><dd><span data-draw="sOutlets" data-source="summary" data-field="outlets">—</span><small>곳</small></dd></div>
+    <div><dt>같이 다룬 사건</dt><dd><span data-draw="sEvents" data-source="summary" data-field="events">—</span><small>개</small></dd></div>
+    <div><dt>라벨 붙인 헤드라인</dt><dd><span data-draw="sTotal" data-source="summary" data-field="headlines">—</span><small>건</small></dd></div>
+  </dl>
+  <p class="hero-note">같은 기간 주요 언론사 12곳의 정치·경제·사회 기사를 모두 받은 뒤, 주마다 10곳 이상이 함께 다룬 사건의 제목만 골라 프레임을 붙였어요.</p>
+</header>
 <div class="topbar" id="topbar">
   <div class="topbar-in">
     <nav class="tabs" aria-label="섹션">
@@ -220,17 +303,27 @@ BODY = r'''<div class="hf-page">
 <div class="hf">
   <section class="sec" id="overview">
     <h2 class="sec-h"><span class="num">1</span>개요</h2>
-    <h3 class="sub-h" id="ov-info">① 기본 정보</h3>
-    <div class="info-grid">
-      <div class="info"><span class="info-l">기간</span><span class="info-v"><span data-draw="dFrom" data-source="summary" data-field="date_from">—</span>–<span data-draw="dTo" data-source="summary" data-field="date_to">—</span></span></div>
-      <div class="info"><span class="info-l">주요 언론사</span><span class="info-v"><span data-draw="sOutlets" data-source="summary" data-field="outlets">—</span><small>곳</small></span></div>
-      <div class="info"><span class="info-l">사건</span><span class="info-v"><span data-draw="sEvents" data-source="summary" data-field="events">—</span><small>개</small></span></div>
-      <div class="info"><span class="info-l">헤드라인</span><span class="info-v"><span data-draw="sTotal" data-source="summary" data-field="headlines">—</span><small>건</small></span></div>
-    </div>
+    <h3 class="sub-h" id="ov-info">① 프로젝트 소개</h3>
     <div class="info wide"><span class="info-l">프로젝트 주제</span><span class="info-v">같은 사건을 다룬 여러 언론사의 뉴스 헤드라인을 모아, 언론사마다 사건을 어떤 프레임으로 제시하는지 비교</span></div>
     <div class="info wide"><span class="info-l">데이터와 라벨</span><p>빅카인즈에서 모은 헤드라인에 Claude가 코드북 v5.1로 silver 라벨을 붙였어요. 주마다 주요 언론사 12곳 중 10곳 이상이 함께 다룬 사건을 묶었고, 사건을 누르면 언론사마다 어떤 제목을 붙였는지 나란히 볼 수 있어요. 제목을 누르면 원문 기사가 새 탭에서 열려요.</p></div>
 
-    <h3 class="sub-h" id="ov-legend">② 프레임 색 읽는 법</h3>
+    <h3 class="sub-h" id="ov-result">② 한눈에 보는 결과</h3>
+    <div class="res-grid">
+      <div class="res-card">
+        <div class="res-h"><b>헤드라인 전체의 메인 프레임</b><span id="res-all-n"></span></div>
+        <div class="res-big" id="res-eval">—</div>
+        <div class="hf-bar" id="res-all"></div>
+        <p class="hf-note">대부분은 사실만 전해요. 나머지 제목에 갈등·부정 결과·원인 같은 평가가 붙어요. 막대에 마우스를 올리면 비율이 보여요.</p>
+      </div>
+      <div class="res-card">
+        <div class="res-h"><b>언론사별 평가 덧붙이기 — 같은 사건 안에서 비교</b><span>사건 대비 평가 비율 차이(%p), 95% 구간</span></div>
+        <div class="fp-key"><span><i style="background:#2f6bdc"></i>평균보다 더 붙임</span><span><i style="background:#E27A2E"></i>평균보다 덜 붙임</span><span><i style="background:#b5bac2"></i>차이가 뚜렷하지 않음 (구간이 0을 넘음)</span></div>
+        <div class="fp" id="res-fp"></div>
+        <p class="hf-note">같은 사건을 다룬 12곳 평균과 비교해, 그 언론사 제목에 평가 프레임이 얼마나 더(+) 또는 덜(−) 붙는지예요. 차이는 통계적으로 있지만(사건 안 순열 p 0.0005) 크기는 작아요(Cramér V 0.060). 제목에 평가를 덧붙이는 방식의 차이일 뿐, 정치적 성향을 뜻하지 않아요. 출처: <code>experiments/analysis/RESULT.md</code></p>
+      </div>
+    </div>
+
+    <h3 class="sub-h" id="ov-legend">③ 프레임 색 읽는 법</h3>
     <p class="hf-note">프레임 범례는 화면 위쪽 바에 계속 붙어 있어요. 색이 채워진 이름표가 메인 프레임, 테두리만 있는 이름표가 서브 프레임이에요. 프레임 이름을 누르면 그 프레임이 메인인 제목은 진하게, 서브인 제목은 반쯤 진하게 보여요.</p>
   </section>
 
@@ -253,6 +346,7 @@ BODY = r'''<div class="hf-page">
       <p class="hf-base" data-draw="dBase" data-source="events">—</p>
       <div class="hf-bar" data-draw="dBar" data-source="events"></div>
       <p class="hf-note" data-draw="dSub" data-source="events">—</p>
+      <div class="hf-group"><h3>언론사 12곳 한눈에</h3><div class="strip" id="strip"></div><p class="hf-note">점 하나가 제목 하나예요. 누르면 그 언론사 카드로 가요.</p></div>
       <div class="hf-group">
         <h3>종합일간지</h3>
         <div class="hf-outlets" data-draw="outletGroup" data-type="종합일간지" data-source="headlines"></div>
@@ -337,16 +431,90 @@ NAV_JS = r'''<script>
   })();
 </script>'''
 
+EXTRA_JS = r'''<script>
+  window.HF_OUTLETS = @@OUTLETS@@;
+  (function () {
+    const rows = dash.data('headlines').data;
+    const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+    const fi = (name) => Math.max(0, HF.names.indexOf(name));
+    
+    const byEv = {};
+    rows.forEach((r) => { (byEv[r.eid] = byEv[r.eid] || []).push(r); });
+
+    // overall bar
+    const all = {};
+    HF.keys.forEach((k, i) => { all[k] = rows.filter((r) => r.frame === HF.names[i]).length / rows.length; });
+    HF.segments(document.getElementById('res-all'), all, true);
+    const evalShare = 1 - all.f_fact;
+    document.getElementById('res-eval').innerHTML = `${Math.round(evalShare * 1000) / 10}%<small>의 제목에 평가 프레임이 붙었어요</small>`;
+    document.getElementById('res-all-n').textContent = `${rows.length.toLocaleString('en-US')}건`;
+
+    // forest plot
+    const fp = document.getElementById('res-fp');
+    const O = (window.HF_OUTLETS || []).slice().sort((a, b) => b.d - a.d);
+    if (fp && O.length) {
+      const lo = Math.floor(Math.min(...O.map((o) => o.lo)) / 5) * 5, hi = Math.ceil(Math.max(...O.map((o) => o.hi)) / 5) * 5;
+      const x = (v) => `${((v - lo) / (hi - lo)) * 100}%`;
+      let html = '<span></span><div class="fp-axis">';
+      for (let t = lo; t <= hi; t += 5) html += `<span style="left:${x(t)}">${t > 0 ? '+' : ''}${t}</span>`;
+      html += '</div><span></span>';
+      O.forEach((o) => {
+        const c = o.lo > 0 ? '#2f6bdc' : o.hi < 0 ? '#E27A2E' : '#b5bac2';
+        html += `<span class="fp-n">${esc(o.outlet)}<small>${esc(o.type)} · ${o.n.toLocaleString('en-US')}건</small></span>
+          <div class="fp-tr" style="--c:${c}" title="${esc(o.outlet)} ${o.d > 0 ? '+' : ''}${o.d}%p (95% ${o.lo} ~ ${o.hi})"><span class="fp-zero" style="left:${x(0)}"></span><span class="fp-ci" style="left:${x(o.lo)};width:calc(${x(o.hi)} - ${x(o.lo)})"></span><span class="fp-dot" style="left:${x(o.d)}"></span></div>
+          <span class="fp-v" style="--c:${c === '#b5bac2' ? 'var(--muted)' : c}">${o.d > 0 ? '+' : ''}${o.d.toFixed(1)}</span>`;
+      });
+      fp.innerHTML = html;
+    }
+
+    // detail: outlet strip
+    const strip = document.getElementById('strip');
+    HF.drawStrip = () => {
+      if (!strip || !HF.sel) return;
+      const rs = byEv[HF.sel] || [];
+      strip.replaceChildren();
+      HF.order.forEach((o) => {
+        const mine = rs.filter((r) => r.outlet === o);
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'strip-c';
+        b.innerHTML = `<span class="strip-n">${esc(o)}<small>${mine.length}건</small></span>` + (mine.length
+          ? `<span class="strip-d">${mine.map((r) => { const i = fi(r.frame); return `<i data-f="${i}" style="background:${HF.color(i)}" title="${esc(r.frame)} · ${esc(r.headline)}"></i>`; }).join('')}</span>`
+          : '<span class="strip-e">제목 없음</span>');
+        b.addEventListener('click', () => { const c = document.getElementById('out-' + o); if (c) { c.scrollIntoView({behavior: 'smooth', block: 'start'}); c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); } });
+        strip.append(b);
+      });
+    };
+    new MutationObserver(() => { if (!document.getElementById('detail').hidden) HF.drawStrip(); }).observe(document.getElementById('detail'), {attributes: true, attributeFilter: ['hidden']});
+
+    // reveal on scroll + count-up
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.documentElement.classList.add('js');
+    const targets = document.querySelectorAll('.sec-h, .sub-h, .info, .res-card, .cb-dl, .step, .rules li, .src li, .hero-stats div');
+    targets.forEach((el) => el.classList.add('rv'));
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); e.target.querySelectorAll && e.target.querySelectorAll('.fp').forEach((f) => f.classList.add('on')); io.unobserve(e.target); } }), {threshold: 0.12});
+    targets.forEach((el) => io.observe(el));
+    if (reduce) { targets.forEach((el) => el.classList.add('in')); document.querySelectorAll('.fp').forEach((f) => f.classList.add('on')); }
+    document.querySelectorAll('.hero-stats dd > span').forEach((el) => {
+      const txt = el.textContent; if (!/^[\d,]+$/.test(txt) || reduce) return;
+      const end = Number(txt.replace(/,/g, '')), t0 = performance.now(), dur = 1100;
+      const step = (t) => { const p = Math.min(1, (t - t0) / dur), v = Math.round(end * (1 - Math.pow(1 - p, 3))); el.textContent = v.toLocaleString('en-US'); if (p < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    });
+  })();
+</script>'''
+
 # ── 1. 원문 URL 붙이기 ──
 n1 = lambda t: re.sub(r"\s+", "", str(t or ""))
 n2 = lambda t: re.sub(r"[^0-9A-Za-z가-힣一-鿿]", "", str(t or ""))
 exact, loose = {}, {}
+raw_days = []  # 수집한 기사 수(대시보드 기간 안)를 세기 위해 기사마다 날짜를 모은다
 for f in sorted(RAW.glob("NewsResult_*.xlsx")):
     ws = openpyxl.load_workbook(f, read_only=True).active
     ws.reset_dimensions()
     it = ws.iter_rows(values_only=True)
     H = {h: i for i, h in enumerate(next(it))}
     for r in it:
+        if r[H["일자"]]:
+            raw_days.append(str(r[H["일자"]]))
         u = r[H["URL"]]
         if u:
             o, t, day = r[H["언론사"]], r[H["제목"]], str(r[H["일자"]])
@@ -386,9 +554,24 @@ assert old in logic, "build_final_html.py의 제목 그리기 코드가 바뀌�
 logic = logic.replace(old, "const t = document.createElement('span'); if (d.url) { const a = document.createElement('a'); a.className = 'hf-link'; a.href = d.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = d.headline; a.title = '원문 기사 새 탭으로 열기'; t.append(a); } else { t.append(d.headline); }")
 tail = "</p>\n</div>\n<script>window.dash._all();</script>"
 assert tail in logic
+logic = logic.replace("const card = document.createElement('div'); card.className = 'hf-out';", "const card = document.createElement('div'); card.className = 'hf-out'; card.id = 'out-' + o;")
 logic = logic.replace(tail, "</p>\n</main>\n</div>\n<script>window.dash._all();</script>\n" + NAV_JS, 1)
 
 head = html[: html.index("<style>")]
+import csv
+with open(BASE / "experiments" / "analysis" / "outlet_result.csv", encoding="utf-8-sig", newline="") as f:
+    outlets = []
+    for r in csv.DictReader(f):
+        lo, hi = [float(v) for v in r["95% 구간"].replace("−", "-").split("~")]
+        outlets.append({"outlet": r["outlet"], "type": r["유형"], "n": int(r["n"]), "d": float(r["사건 대비 평가(%p)"]), "lo": lo, "hi": hi})
+logic = logic.replace("</body>", EXTRA_JS.replace("@@OUTLETS@@", json.dumps(outlets, ensure_ascii=False)) + "\n</body>", 1)
+
+d0 = min(str(r[idt]) for r in data["rows"]).replace("-", "")
+d1 = max(str(r[idt]) for r in data["rows"]).replace("-", "")
+raw_n = sum(d0 <= d <= d1 for d in raw_days)
+print(f"수집한 기사 ({d0}~{d1}): {raw_n:,}건")
+BODY = BODY.replace("@@RAWN@@", f"{raw_n:,}")
+
 out = head + CSS + "\n</head>\n<body>\n" + BODY.replace("@@DATA@@", data_script) + "\n" + logic
 PAGE.write_text(out, encoding="utf-8")
 print("저장:", PAGE)
