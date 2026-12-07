@@ -1,0 +1,32 @@
+예시 6308건 중 시험 사건 804건 뺌 → 5504건
+예시 고르기: 기사 하나 7.6ms, 묶음 16건 61ms
+모드 cluster, 모델 gemini-3.5-flash, 결과 → results\cluster_gemini-3.5-flash.jsonl (이미 0건)
+[1] 9월 경상수지 흑자 15.7s 16/16 일치
+[2] 국정원 "북미대화 의중 전달" 92.3s 14/18 일치
+[3] 극초음속 비행체 시험발사 94.9s 28/28 일치
+[4] 김범수 SM 시세조종 2심 무죄 24.2s 21/29 일치
+[5] 마약 범죄 대책회의 65.1s 8/15 일치
+[6] 미중러 3자 정상회담 발표 4.6s 오류: LLM 호출 실패 (503) [{
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spike
+[7] 법관대표회의 "부당한 탄핵 반대" 104.6s 66/67 일치
+[8] 최민희 감찰 120.3s 오류: 120초 동안 LLM 응답이 없습니다 (gemini-3.5-flash). 설정에서 연결 테스트를 해 보거나 다른 모델로 바꿔 보세요.
+[9] 한동훈 제명 무효 소송 48.3s 오류: LLM 호출 실패 (503) [{
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spike
+[10] 한양대 논술 부정행위 구속 11.9s 오류: LLM 호출 실패 (503) [{
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spike
+예시 6308건 중 시험 사건 804건 뺌 → 5504건
+예시 고르기: 기사 하나 7.9ms, 묶음 16건 71ms
+모드 cluster, 모델 gemini-3.5-flash, 결과 → results\cluster_gemini-3.5-flash.jsonl (이미 6건)
+[1] 미중러 3자 정상회담 발표 2.4s 오류: LLM 호출 실패 (503) [{
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spike
+[2] 최민희 감찰 120.3s 오류: 120초 동안 LLM 응답이 없습니다 (gemini-3.5-flash). 설정에서 연결 테스트를 해 보거나 다른 모델로 바꿔 보세요.
+[3] 한동훈 제명 무효 소송 71.9s 25/35 일치
+[4] 한양대 논술 부정행위 구속 120.3s 오류: 120초 동안 LLM 응답이 없습니다 (gemini-3.5-flash). 설정에서 연결 테스트를 해 보거나 다른 모델로 바꿔 보세요.

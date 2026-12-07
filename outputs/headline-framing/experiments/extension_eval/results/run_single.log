@@ -1,0 +1,230 @@
+예시 6308건 중 시험 사건 804건 뺌 → 5504건
+예시 고르기: 기사 하나 6.4ms, 묶음 16건 37ms
+모드 single, 모델 gemini-3.5-flash-lite, 결과 → results\single_gemini-3.5-flash-lite.jsonl (이미 1건)
+[1] V02 1.4s 사실 전달 (정답 사실 전달)
+[2] V03 1.3s 부정 결과·우려 (정답 사실 전달)
+[3] V04 0.9s 오류: LLM 호출 실패 (503) [{
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spike
+[4] V05 1.4s 사실 전달 (정답 사실 전달)
+[5] V06 1.9s 사실 전달 (정답 사실 전달)
+[6] V07 1.4s 오류: LLM 호출 실패 (503) [{
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spike
+[7] V08 1.2s 오류: LLM 호출 실패 (503) [{
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spike
+[8] V09 2.1s 사실 전달 (정답 사실 전달)
+[9] V10 1.7s 긍정 성과 (정답 긍정 성과)
+[10] V11 1.6s 긍정 성과 (정답 긍정 성과)
+[11] V12 1.3s 오류: LLM 호출 실패 (503) [{
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spike
+[12] V13 1.4s 대응·조치 (정답 대응·조치)
+[13] V14 1.4s 긍정 성과 (정답 긍정 성과)
+[14] V15 1.1s 사실 전달 (정답 사실 전달)
+[15] V16 1.6s 사실 전달 (정답 사실 전달)
+[16] V17 1.3s 갈등 (정답 갈등)
+[17] V18 1.1s 사실 전달 (정답 사실 전달)
+[18] V19 1.2s 원인·책임 (정답 원인·책임)
+[19] V20 1.5s 사실 전달 (정답 사실 전달)
+[20] V21 1.0s 사실 전달 (정답 사실 전달)
+[21] V22 1.4s 사실 전달 (정답 사실 전달)
+[22] V23 1.4s 부정 결과·우려 (정답 부정 결과·우려)
+[23] V24 1.9s 대응·조치 (정답 대응·조치)
+[24] V25 1.6s 부정 결과·우려 (정답 부정 결과·우려)
+[25] V26 1.3s 긍정 성과 (정답 긍정 성과)
+[26] V27 1.3s 사실 전달 (정답 사실 전달)
+[27] V28 1.0s 사실 전달 (정답 사실 전달)
+[28] V29 1.5s 부정 결과·우려 (정답 부정 결과·우려)
+[29] V30 1.4s 원인·책임 (정답 원인·책임)
+[30] W8-0338 1.3s 사실 전달 (정답 사실 전달)
+[31] W8-0297 1.2s 대응·조치 (정답 사실 전달)
+[32] W8-1008 1.2s 사실 전달 (정답 사실 전달)
+[33] W6-0150 1.6s 갈등 (정답 갈등)
+[34] W8-1035 1.3s 오류: LLM 호출 실패 (503) [{
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spike
+[35] W8-0960 1.4s 갈등 (정답 갈등)
+[36] W1-0074 1.3s 갈등 (정답 갈등)
+[37] W6-0168 1.3s 사실 전달 (정답 사실 전달)
+[38] W8-0374 1.4s 갈등 (정답 사실 전달)
+[39] W6-0134 1.4s 원인·책임 (정답 사실 전달)
+[40] W8-0366 1.5s 갈등 (정답 사실 전달)
+[41] W8-0360 1.0s 사실 전달 (정답 사실 전달)
+[42] W1-0081 2.2s 오류: LLM 호출 실패 (503) [{
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spike
+[43] W7-0137 1.3s 오류: LLM 호출 실패 (503) [{
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spike
+[44] W8-0364 1.2s 사실 전달 (정답 사실 전달)
+[45] W6-0135 1.5s 갈등 (정답 갈등)
+[46] W8-0962 1.2s 갈등 (정답 사실 전달)
+[47] W8-0343 1.2s 사실 전달 (정답 사실 전달)
+[48] W6-0130 1.5s 대응·조치 (정답 사실 전달)
+[49] W8-0990 1.3s 갈등 (정답 사실 전달)
+[50] W4-0904 1.1s 오류: LLM 호출 실패 (503) [{
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spike
+[51] W6-0160 1.6s 오류: LLM 호출 실패 (503) [{
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spike
+[52] W1-0073 1.3s 긍정 성과 (정답 사실 전달)
+[53] W8-0357 1.3s 사실 전달 (정답 사실 전달)
+[54] W6-0439 1.5s 사실 전달 (정답 사실 전달)
+[55] W8-0361 1.2s 사실 전달 (정답 사실 전달)
+[56] W1-0087 1.1s 오류: LLM 호출 실패 (503) [{
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spike
+[57] W6-0131 1.5s 사실 전달 (정답 사실 전달)
+[58] W8-0972 1.4s 부정 결과·우려 (정답 사실 전달)
+[59] W5-0507 1.0s 오류: LLM 호출 실패 (503) [{
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spike
+[60] W8-0986 1.6s 부정 결과·우려 (정답 부정 결과·우려)
+[61] W6-0164 1.2s 오류: LLM 호출 실패 (503) [{
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spike
+[62] W6-0136 1.3s 사실 전달 (정답 사실 전달)
+[63] W4-0913 1.2s 사실 전달 (정답 사실 전달)
+[64] W8-0301 1.3s 사실 전달 (정답 사실 전달)
+[65] W8-0974 1.6s 사실 전달 (정답 사실 전달)
+[66] W8-0382 1.6s 갈등 (정답 사실 전달)
+[67] W8-0964 1.1s 오류: LLM 호출 실패 (503) [{
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spike
+[68] W6-0153 1.4s 갈등 (정답 갈등)
+[69] W4-0912 1.3s 원인·책임 (정답 사실 전달)
+[70] W8-0311 1.5s 사실 전달 (정답 사실 전달)
+[71] W8-0332 1.2s 사실 전달 (정답 사실 전달)
+[72] W8-1032 1.7s 사실 전달 (정답 사실 전달)
+[73] W7-0122 1.2s 긍정 성과 (정답 사실 전달)
+[74] W8-1034 1.5s 사실 전달 (정답 사실 전달)
+[75] W6-0151 1.4s 오류: LLM 호출 실패 (503) [{
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spike
+[76] W6-0176 1.8s 오류: LLM 호출 실패 (503) [{
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spike
+[77] W7-0117 1.3s 사실 전달 (정답 사실 전달)
+[78] W5-0522 1.2s 사실 전달 (정답 사실 전달)
+[79] W6-0431 3.4s 사실 전달 (정답 사실 전달)
+[80] W7-0136 1.2s 사실 전달 (정답 사실 전달)
+[81] W8-0355 1.0s 사실 전달 (정답 사실 전달)
+[82] W8-0991 1.1s 사실 전달 (정답 사실 전달)
+[83] W5-0515 1.3s 원인·책임 (정답 원인·책임)
+[84] W8-0998 1.3s 사실 전달 (정답 사실 전달)
+[85] W6-0133 2.0s 대응·조치 (정답 사실 전달)
+[86] W1-0075 1.6s 긍정 성과 (정답 사실 전달)
+[87] W6-0424 1.2s 사실 전달 (정답 사실 전달)
+[88] W1-0086 1.1s 원인·책임 (정답 원인·책임)
+[89] W8-1019 1.8s 사실 전달 (정답 사실 전달)
+[90] W1-0088 1.6s 긍정 성과 (정답 사실 전달)
+[91] W7-0133 1.1s 사실 전달 (정답 사실 전달)
+[92] W8-1013 1.1s 사실 전달 (정답 사실 전달)
+[93] W8-0345 1.4s 사실 전달 (정답 사실 전달)
+[94] W8-0969 1.7s 사실 전달 (정답 사실 전달)
+[95] W8-0335 1.5s 사실 전달 (정답 사실 전달)
+[96] W6-0137 1.5s 갈등 (정답 갈등)
+[97] W6-0175 1.4s 오류: LLM 호출 실패 (503) [{
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spike
+[98] W6-0169 1.3s 사실 전달 (정답 사실 전달)
+[99] W6-0433 2.5s 부정 결과·우려 (정답 부정 결과·우려)
+[100] W6-0161 1.5s 사실 전달 (정답 사실 전달)
+[101] W7-0129 1.3s 사실 전달 (정답 사실 전달)
+[102] W8-0394 1.5s 갈등 (정답 사실 전달)
+[103] W8-0303 1.1s 오류: LLM 호출 실패 (503) [{
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spike
+[104] W8-1020 1.1s 사실 전달 (정답 사실 전달)
+[105] W7-0124 1.6s 사실 전달 (정답 사실 전달)
+[106] W1-0063 1.3s 긍정 성과 (정답 사실 전달)
+[107] W8-0337 1.8s 사실 전달 (정답 사실 전달)
+[108] W8-0984 1.6s 오류: LLM 호출 실패 (503) [{
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spike
+[109] W8-0370 1.3s 사실 전달 (정답 사실 전달)
+[110] W8-0968 1.4s 사실 전달 (정답 사실 전달)
+[111] W8-1009 1.2s 사실 전달 (정답 사실 전달)
+[112] W5-0508 1.6s 긍정 성과 (정답 사실 전달)
+[113] W8-0340 1.8s 사실 전달 (정답 사실 전달)
+[114] W8-0348 1.3s 사실 전달 (정답 사실 전달)
+[115] W8-0959 1.3s 갈등 (정답 갈등)
+[116] W7-0131 1.4s 사실 전달 (정답 사실 전달)
+[117] W6-0423 1.4s 사실 전달 (정답 사실 전달)
+[118] W8-0333 1.5s 사실 전달 (정답 사실 전달)
+[119] W6-0432 1.1s 사실 전달 (정답 사실 전달)
+[120] W7-0144 1.6s 오류: LLM 호출 실패 (503) [{
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spike
+[121] W7-0140 1.8s 긍정 성과 (정답 사실 전달)
+[122] W8-0973 1.4s 오류: LLM 호출 실패 (503) [{
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spike
+[123] W8-0393 1.3s 갈등 (정답 사실 전달)
+[124] W8-0985 1.3s 사실 전달 (정답 사실 전달)
+[125] W8-1016 1.1s 사실 전달 (정답 사실 전달)
+[126] W6-0425 1.5s 사실 전달 (정답 사실 전달)
+[127] W6-0166 1.3s 사실 전달 (정답 사실 전달)
+[128] W8-1038 1.5s 사실 전달 (정답 사실 전달)
+[129] W6-0149 1.5s 사실 전달 (정답 사실 전달)
+예시 6308건 중 시험 사건 804건 뺌 → 5504건
+예시 고르기: 기사 하나 6.4ms, 묶음 16건 74ms
+모드 single, 모델 gemini-3.5-flash-lite, 결과 → results\single_gemini-3.5-flash-lite.jsonl (이미 110건)
+[1] V04 1.8s 사실 전달 (정답 사실 전달)
+[2] V07 1.5s 원인·책임 (정답 사실 전달)
+[3] V08 1.3s 갈등 (정답 갈등)
+[4] V12 1.4s 대응·조치 (정답 대응·조치)
+[5] W8-1035 1.1s 오류: LLM 호출 실패 (503) [{
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spike
+[6] W1-0081 1.2s 긍정 성과 (정답 사실 전달)
+[7] W7-0137 1.0s 오류: LLM 호출 실패 (503) [{
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spike
+[8] W4-0904 1.2s 오류: LLM 호출 실패 (503) [{
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spike
+[9] W6-0160 1.2s 갈등 (정답 갈등)
+[10] W1-0087 1.8s 사실 전달 (정답 사실 전달)
+[11] W5-0507 1.3s 원인·책임 (정답 원인·책임)
+[12] W6-0164 1.5s 대응·조치 (정답 대응·조치)
+[13] W8-0964 1.4s 사실 전달 (정답 사실 전달)
+[14] W6-0151 1.5s 갈등 (정답 갈등)
+[15] W6-0176 2.4s 갈등 (정답 갈등)
+[16] W6-0175 1.4s 대응·조치 (정답 사실 전달)
+[17] W8-0303 1.1s 대응·조치 (정답 대응·조치)
+[18] W8-0984 1.5s 갈등 (정답 사실 전달)
+[19] W7-0144 1.6s 오류: LLM 호출 실패 (503) [{
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spike
+[20] W8-0973 1.1s 오류: LLM 호출 실패 (503) [{
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spike
