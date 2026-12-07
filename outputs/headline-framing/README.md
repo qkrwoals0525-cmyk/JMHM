@@ -6,7 +6,7 @@
 
 ## 최종 결과 (여기부터 보세요)
 
-- **대시보드 (최종본):** [`pages/final_dashboard.html`](pages/final_dashboard.html) — 내려받아 더블클릭하면 브라우저에서 열려요 (인터넷 필요 없음). 깃허브에서 누르면 코드만 보이니 꼭 내려받아 여세요.
+- **대시보드 (최종본):** [`pages/final_dashboard.html`](pages/final_dashboard.html) — 내려받아 더블클릭하면 브라우저에서 열려요 (인터넷 필요 없음). 깃허브에서 누르면 코드만 보이니 꼭 내려받아 여세요. 제목을 누르면 빅카인즈에 기록된 원문 기사가 새 탭에서 열려요 (6,549건 모두 연결). 다시 만들 때는 `scripts/build_final_html.py` → `scripts/style_final_html.py`(디자인·원문 링크) 순서로 돌려요.
 - **온라인 대시보드:** https://claude.ai/artifact/CymgyktmyCkR6gjNMxipNQ (같은 내용)
 - **데이터:** 빅카인즈, 2026-10-07 ~ 12-02 8주, 언론사 12곳(종합일간지 6·경제지 2·방송 4), 정치·경제·사회. 12곳 중 10곳 이상이 다룬 사건 233개, 제목 6,549건
 - **라벨:** Claude silver 라벨, 코드북 v5.1 ([`docs/codebook.md`](docs/codebook.md)) — `silver_4w/labels_silver_4w.csv`
