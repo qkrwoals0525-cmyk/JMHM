@@ -178,6 +178,7 @@
   .hero-stats .big dt { color: rgba(255,255,255,.85); }
   .hero-stats .big dd, .hero-stats .big dd small { color: #fff; }
   .hero-stats .big dd { font-size: 2.15rem; }
+  .nojs { margin: 0 0 1.5rem; padding: 1rem 1.2rem; border-radius: 12px; background: #fff4e5; color: #8a4b00; font-size: .92rem; line-height: 1.6; }
   .hero-note { margin: .9rem 0 0; font-size: .85rem; color: var(--muted); }
 
   .topbar { margin-top: 0; border-top: 0; border-top: 1px solid var(--line); box-shadow: 0 8px 24px -18px rgba(15, 25, 50, .25); }
@@ -260,16 +261,17 @@
   })();
 </script>
 
+<noscript><p class="nojs">지금은 미리보기 화면이라 사건 목록과 차트가 안 보여요. 파일을 Chrome·Safari·Edge 같은 브라우저로 열어 주세요. (아이패드·아이폰 파일 앱 미리보기에서는 스크립트가 돌지 않아요.)</p></noscript>
 <header class="hero" id="hero">
   <p class="hero-eyebrow">인공지능을 위한 데이터분석 (ENG3510-01) · 팀 헤드라인랩</p>
   <h1 class="hero-t">같은 사건,<br><em>다른 제목</em></h1>
   <p class="hero-lead">주요 언론사 12곳이 같은 사건에 붙인 헤드라인을 8주 동안 모아, 사실만 전하는지 아니면 갈등·책임·우려 같은 평가를 덧붙이는지 프레임으로 나눠 비교했어요.</p>
   <dl class="hero-stats">
     <div class="big"><dt>빅카인즈에서 수집한 기사</dt><dd><span id="raw-n">113,156</span><small>건</small></dd></div>
-    <div><dt>기간</dt><dd><span data-draw="dFrom" data-source="summary" data-field="date_from">—</span>–<span data-draw="dTo" data-source="summary" data-field="date_to">—</span></dd></div>
-    <div><dt>주요 언론사</dt><dd><span data-draw="sOutlets" data-source="summary" data-field="outlets">—</span><small>곳</small></dd></div>
-    <div><dt>같이 다룬 사건</dt><dd><span data-draw="sEvents" data-source="summary" data-field="events">—</span><small>개</small></dd></div>
-    <div><dt>라벨 붙인 헤드라인</dt><dd><span data-draw="sTotal" data-source="summary" data-field="headlines">—</span><small>건</small></dd></div>
+    <div><dt>기간</dt><dd><span data-draw="dFrom" data-source="summary" data-field="date_from">10.7</span>–<span data-draw="dTo" data-source="summary" data-field="date_to">12.2</span></dd></div>
+    <div><dt>주요 언론사</dt><dd><span data-draw="sOutlets" data-source="summary" data-field="outlets">12</span><small>곳</small></dd></div>
+    <div><dt>같이 다룬 사건</dt><dd><span data-draw="sEvents" data-source="summary" data-field="events">233</span><small>개</small></dd></div>
+    <div><dt>라벨 붙인 헤드라인</dt><dd><span data-draw="sTotal" data-source="summary" data-field="headlines">6,549</span><small>건</small></dd></div>
   </dl>
   <p class="hero-note">같은 기간 주요 언론사 12곳의 정치·경제·사회 기사를 모두 받은 뒤, 주마다 10곳 이상이 함께 다룬 사건의 제목만 골라 프레임을 붙였어요.</p>
 </header>

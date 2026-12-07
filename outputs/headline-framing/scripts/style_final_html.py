@@ -209,6 +209,7 @@ CSS = r'''<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/p
   .hero-stats .big dt { color: rgba(255,255,255,.85); }
   .hero-stats .big dd, .hero-stats .big dd small { color: #fff; }
   .hero-stats .big dd { font-size: 2.15rem; }
+  .nojs { margin: 0 0 1.5rem; padding: 1rem 1.2rem; border-radius: 12px; background: #fff4e5; color: #8a4b00; font-size: .92rem; line-height: 1.6; }
   .hero-note { margin: .9rem 0 0; font-size: .85rem; color: var(--muted); }
 
   .topbar { margin-top: 0; border-top: 0; border-top: 1px solid var(--line); box-shadow: 0 8px 24px -18px rgba(15, 25, 50, .25); }
@@ -267,6 +268,7 @@ BODY = r'''<div class="hf-page">
 <main class="hf-main">
 @@DATA@@
 
+<noscript><p class="nojs">지금은 미리보기 화면이라 사건 목록과 차트가 안 보여요. 파일을 Chrome·Safari·Edge 같은 브라우저로 열어 주세요. (아이패드·아이폰 파일 앱 미리보기에서는 스크립트가 돌지 않아요.)</p></noscript>
 <header class="hero" id="hero">
   <p class="hero-eyebrow">인공지능을 위한 데이터분석 (ENG3510-01) · 팀 헤드라인랩</p>
   <h1 class="hero-t">같은 사건,<br><em>다른 제목</em></h1>
@@ -571,6 +573,14 @@ d1 = max(str(r[idt]) for r in data["rows"]).replace("-", "")
 raw_n = sum(d0 <= d <= d1 for d in raw_days)
 print(f"수집한 기사 ({d0}~{d1}): {raw_n:,}건")
 BODY = BODY.replace("@@RAWN@@", f"{raw_n:,}")
+
+# 첫 화면 숫자는 파일에 미리 적어 둔다. 아이패드 파일 앱 미리보기처럼 스크립트가 안 도는 곳에서도 보이게 (스크립트가 돌면 같은 값으로 다시 채움)
+md = lambda d: f"{int(d[4:6])}.{int(d[6:8])}"
+ie = cols.index("eid")
+baked = {"dFrom": md(d0), "dTo": md(d1), "sOutlets": str(len({r[io] for r in data["rows"]})),
+         "sEvents": str(len({r[ie] for r in data["rows"]})), "sTotal": f"{len(data['rows']):,}"}
+for name, val in baked.items():
+    BODY = re.sub(r'(<span data-draw="%s"[^>]*>)—(</span>)' % name, lambda m: m.group(1) + val + m.group(2), BODY)
 
 out = head + CSS + "\n</head>\n<body>\n" + BODY.replace("@@DATA@@", data_script) + "\n" + logic
 PAGE.write_text(out, encoding="utf-8")
